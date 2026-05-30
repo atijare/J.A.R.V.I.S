@@ -10,6 +10,8 @@ Python-based JARVIS assistant project.
 |   +-- agents/
 |   |   +-- jarvis_agent.py
 |   +-- memory/
+|   |   +-- memory_manager.py
+|   |   +-- memory.json
 |   +-- tools/
 |   +-- voice/
 |   +-- config.py
@@ -49,4 +51,15 @@ Optional `backend/.env` settings:
 ```text
 OLLAMA_BASE_URL=http://127.0.0.1:11434
 OLLAMA_MODEL=qwen2.5:7b
+```
+
+## Memory
+
+JARVIS uses `backend/memory/memory.json` for local user memory. The first seeded facts are:
+
+```json
+{
+  "user_name": "Atharva",
+  "address_user_as": "Sir"
+}
 ```
