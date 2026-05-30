@@ -1,18 +1,21 @@
-import os
-from dotenv import load_dotenv
 from openai import OpenAI
 
-load_dotenv()
+try:
+    from backend.config import OPENAI_API_KEY
+except ModuleNotFoundError as exc:
+    if exc.name != "backend":
+        raise
+    from config import OPENAI_API_KEY
+
 
 class JarvisAgent:
     def __init__(self, name):
         self.name = name
-        api_key = os.getenv("OPENAI_API_KEY")
 
-        if not api_key:
+        if not OPENAI_API_KEY:
             raise ValueError("OPENAI_API_KEY is missing. Check your .env file.")
 
-        self.client = OpenAI(api_key=api_key)
+        self.client = OpenAI(api_key=OPENAI_API_KEY)
 
     def greet(self):
         return f"{self.name} backend MVP online."
