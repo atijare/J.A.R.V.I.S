@@ -1,7 +1,14 @@
 from fastapi import FastAPI
-from backend.agents.jarvis_agent import JarvisAgent
-from backend.config import APP_NAME
 from pydantic import BaseModel
+
+try:
+    from backend.agents.jarvis_agent import JarvisAgent
+    from backend.config import APP_NAME
+except ModuleNotFoundError as exc:
+    if exc.name != "backend":
+        raise
+    from agents.jarvis_agent import JarvisAgent
+    from config import APP_NAME
 
 app = FastAPI(title=APP_NAME)
 
