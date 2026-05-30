@@ -1,0 +1,2 @@
+APP_NAME = "J.A.R.V.I.S"
+APP_VERSION = "0.1.0"
