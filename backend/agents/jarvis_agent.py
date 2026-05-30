@@ -4,3 +4,6 @@ class JarvisAgent:
 
     def greet(self):
         return f"{self.name} backend MVP online."
+
+    def chat(self, message):
+        return f"{self.name}: I received your message: {message}"

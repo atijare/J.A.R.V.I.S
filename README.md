@@ -23,5 +23,5 @@ Python-based JARVIS assistant project.
 ## Run Backend
 
 ```powershell
-python backend\main.py
+uvicorn backend.main:app --reload
 ```
