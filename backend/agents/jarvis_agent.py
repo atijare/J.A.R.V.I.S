@@ -1,53 +1,55 @@
-from openai import OpenAI
+import httpx
 
 try:
-    from backend.config import OPENAI_API_KEY, has_valid_openai_api_key
+    from backend.config import OLLAMA_BASE_URL, OLLAMA_MODEL
+    from backend.models.ollama_client import OllamaClient
 except ModuleNotFoundError as exc:
     if exc.name != "backend":
         raise
-    from config import OPENAI_API_KEY, has_valid_openai_api_key
+    from config import OLLAMA_BASE_URL, OLLAMA_MODEL
+    from models.ollama_client import OllamaClient
+
+
+SYSTEM_PROMPT = (
+    "You are J.A.R.V.I.S, a smart personal AI assistant. "
+    "Be helpful, concise, proactive, and practical."
+)
 
 
 class JarvisAgent:
     def __init__(self, name):
         self.name = name
-        self.client = None
-
-        if has_valid_openai_api_key():
-            self.client = OpenAI(api_key=OPENAI_API_KEY)
+        self.llm = OllamaClient(
+            base_url=OLLAMA_BASE_URL,
+            model=OLLAMA_MODEL,
+        )
 
     def greet(self):
         return f"{self.name} backend MVP online."
 
     def chat(self, message):
-        if self.client is None:
-            return (
-                "Jarvis error: OPENAI_API_KEY is missing or still set to a "
-                "placeholder. Update backend/.env with a valid OpenAI API key."
-            )
-
         try:
-            response = self.client.chat.completions.create(
-                model="gpt-4.1-mini",
-                messages=[
-                    {
-                        "role": "system",
-                        "content": (
-                            "You are J.A.R.V.I.S, a smart personal AI assistant. "
-                            "Be helpful, concise, proactive, and practical."
-                        )
-                    },
-                    {
-                        "role": "user",
-                        "content": message
-                    }
-                ]
+            return self.llm.chat(
+                message=message,
+                system_prompt=SYSTEM_PROMPT,
             )
-
-            return response.choices[0].message.content
-
-        except Exception:
+        except httpx.ConnectError:
             return (
-                "Jarvis error: I could not reach the AI model. "
-                "Check that OPENAI_API_KEY in backend/.env is valid and active."
+                "Jarvis error: I could not connect to Ollama. "
+                "Install Ollama, start it, and pull the configured Qwen model."
+            )
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code == 404:
+                return (
+                    f"Jarvis error: Ollama model '{OLLAMA_MODEL}' was not found. "
+                    f"Run: ollama pull {OLLAMA_MODEL}"
+                )
+
+            return (
+                "Jarvis error: Ollama returned an error while generating a response."
+            )
+        except httpx.TimeoutException:
+            return (
+                "Jarvis error: Ollama took too long to respond. "
+                "Try a smaller model or give it another moment."
             )

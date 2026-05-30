@@ -1,0 +1,31 @@
+import httpx
+
+
+class OllamaClient:
+    def __init__(self, base_url, model):
+        self.base_url = base_url.rstrip("/")
+        self.model = model
+
+    def chat(self, message, system_prompt):
+        response = httpx.post(
+            f"{self.base_url}/api/chat",
+            json={
+                "model": self.model,
+                "messages": [
+                    {
+                        "role": "system",
+                        "content": system_prompt,
+                    },
+                    {
+                        "role": "user",
+                        "content": message,
+                    },
+                ],
+                "stream": False,
+            },
+            timeout=120,
+        )
+        response.raise_for_status()
+
+        data = response.json()
+        return data["message"]["content"]
