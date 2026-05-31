@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { Cpu, Send, Settings, Terminal } from "lucide-react";
+import { Send, Settings, Terminal } from "lucide-react";
 import "./styles.css";
 
 const API_URL = "http://127.0.0.1:8000/chat";
@@ -115,23 +115,66 @@ function App() {
         </header>
 
         <section className="jarvis-stage" aria-label="Animated JARVIS interface">
-          <div className={`jarvis-core ${isSending ? "thinking" : ""}`}>
-            <div className="core-ring ring-outer" />
-            <div className="core-ring ring-middle" />
-            <div className="core-ring ring-inner" />
-            <div className="core-scanner" />
-            <div className="core-center">
-              <Cpu size={32} />
-              <strong>J.A.R.V.I.S</strong>
-            </div>
-          </div>
+          <div className={`brain-display ${isSending ? "thinking" : ""}`}>
+            <svg
+              aria-hidden="true"
+              className="brain-visual"
+              viewBox="0 0 420 300"
+            >
+              <defs>
+                <filter id="brainGlow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="3" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <path
+                className="brain-outline"
+                d="M151 229c-33-3-57-25-57-57 0-16 7-31 19-42-1-4-2-8-2-13 0-27 22-49 49-49 7 0 14 2 20 4 10-20 31-34 55-34 30 0 55 21 61 50 24 3 42 23 42 48 0 12-4 23-12 32 7 9 11 20 11 32 0 29-24 53-53 53H151Z"
+              />
+              <path
+                className="brain-fold fold-a"
+                d="M148 128c15-22 43-25 61-8 13 12 14 33-4 44-20 12-51 5-62 27"
+              />
+              <path
+                className="brain-fold fold-b"
+                d="M227 78c-22 16-24 42-4 58 17 14 45 7 58 28 11 18-5 39-27 42"
+              />
+              <path
+                className="brain-fold fold-c"
+                d="M174 91c-8 26 8 45 33 47 24 2 39 16 36 39-2 17-18 29-39 31"
+              />
+              <path
+                className="brain-fold fold-d"
+                d="M278 102c-17 9-23 26-13 41 9 13 27 17 40 30 12 13 10 33-9 43"
+              />
+              <path
+                className="brain-fold fold-e"
+                d="M128 169c17-7 36-4 49 9 12 12 15 29 7 46"
+              />
+              <g className="synapse-nodes">
+                <circle cx="148" cy="128" r="4" />
+                <circle cx="205" cy="164" r="4" />
+                <circle cx="227" cy="78" r="4" />
+                <circle cx="281" cy="164" r="4" />
+                <circle cx="184" cy="224" r="4" />
+                <circle cx="296" cy="216" r="4" />
+              </g>
+            </svg>
 
-          <div className="telemetry-strip" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
+            <div className="brain-waves" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+
+            <div className="brain-label">
+              <strong>J.A.R.V.I.S</strong>
+              <span>{isSending ? "Neural activity" : "Cognitive standby"}</span>
+            </div>
           </div>
         </section>
 

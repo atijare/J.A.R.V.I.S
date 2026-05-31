@@ -64,7 +64,8 @@ input {
 .chat-header p,
 .message p,
 .status-panel p,
-.core-center strong {
+.brain-label strong,
+.brain-label span {
   margin: 0;
 }
 
@@ -181,115 +182,150 @@ input {
   border-color: rgba(125, 211, 252, 0.12);
 }
 
-.jarvis-core {
+.brain-display {
   position: relative;
   display: grid;
-  width: min(280px, 72vw);
-  aspect-ratio: 1;
   place-items: center;
+  width: min(440px, 86vw);
+  min-height: 240px;
 }
 
-.core-ring,
-.core-scanner,
-.core-center {
+.brain-visual {
+  width: 100%;
+  max-width: 420px;
+  filter: drop-shadow(0 0 18px rgba(45, 212, 191, 0.2));
+  overflow: visible;
+}
+
+.brain-outline {
+  fill: rgba(13, 28, 38, 0.84);
+  stroke: rgba(103, 232, 249, 0.9);
+  stroke-width: 3;
+  filter: url("#brainGlow");
+  animation: brain-breathe 4s ease-in-out infinite;
+}
+
+.brain-fold {
+  fill: none;
+  stroke: rgba(45, 212, 191, 0.82);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+  stroke-dasharray: 32 140;
+  animation: neural-flow 4.2s ease-in-out infinite;
+}
+
+.fold-b {
+  animation-delay: 0.35s;
+}
+
+.fold-c {
+  animation-delay: 0.7s;
+}
+
+.fold-d {
+  animation-delay: 1.05s;
+}
+
+.fold-e {
+  animation-delay: 1.4s;
+}
+
+.synapse-nodes circle {
+  fill: #a7f3d0;
+  opacity: 0.75;
+  animation: synapse-pulse 2.4s ease-in-out infinite;
+}
+
+.synapse-nodes circle:nth-child(2n) {
+  animation-delay: 0.42s;
+}
+
+.synapse-nodes circle:nth-child(3n) {
+  animation-delay: 0.84s;
+}
+
+.brain-waves {
   position: absolute;
-  border-radius: 50%;
+  inset: 44px 10px auto;
+  height: 150px;
+  pointer-events: none;
 }
 
-.core-ring {
-  border: 1px solid rgba(45, 212, 191, 0.48);
-}
-
-.ring-outer {
-  inset: 0;
-  border-style: dashed;
-  animation: spin-clockwise 18s linear infinite;
-}
-
-.ring-middle {
-  inset: 36px;
-  border-color: rgba(125, 211, 252, 0.58);
-  border-style: dotted;
-  animation: spin-counter 12s linear infinite;
-}
-
-.ring-inner {
-  inset: 72px;
-  border-color: rgba(226, 232, 240, 0.36);
-  box-shadow: inset 0 0 22px rgba(45, 212, 191, 0.14);
-  animation: pulse-ring 2.8s ease-in-out infinite;
-}
-
-.core-scanner {
-  inset: 18px;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    transparent 292deg,
-    rgba(45, 212, 191, 0.38) 330deg,
-    transparent 360deg
+.brain-waves span {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(125, 211, 252, 0.26),
+    rgba(45, 212, 191, 0.7),
+    rgba(125, 211, 252, 0.26),
+    transparent
   );
-  mask: radial-gradient(circle, transparent 58%, #000 59%, #000 68%, transparent 69%);
-  animation: spin-clockwise 5.5s linear infinite;
+  transform-origin: center;
+  animation: wave-scan 2.8s ease-in-out infinite;
 }
 
-.core-center {
+.brain-waves span:nth-child(1) {
+  transform: translateY(-58px) scaleX(0.72);
+}
+
+.brain-waves span:nth-child(2) {
+  transform: translateY(-22px) scaleX(0.9);
+  animation-delay: 0.18s;
+}
+
+.brain-waves span:nth-child(3) {
+  transform: translateY(22px) scaleX(0.9);
+  animation-delay: 0.36s;
+}
+
+.brain-waves span:nth-child(4) {
+  transform: translateY(58px) scaleX(0.72);
+  animation-delay: 0.54s;
+}
+
+.brain-label {
+  position: absolute;
+  bottom: 10px;
   display: grid;
-  width: 118px;
-  height: 118px;
-  place-items: center;
-  border: 1px solid rgba(45, 212, 191, 0.52);
-  color: #99f6e4;
-  background: rgba(8, 20, 28, 0.92);
-  box-shadow:
-    0 0 24px rgba(45, 212, 191, 0.18),
-    inset 0 0 18px rgba(125, 211, 252, 0.1);
+  gap: 4px;
+  justify-items: center;
+  padding: 8px 12px;
+  border: 1px solid rgba(103, 232, 249, 0.22);
+  border-radius: 8px;
+  background: rgba(8, 20, 28, 0.72);
 }
 
-.core-center strong {
-  align-self: start;
+.brain-label strong {
   color: #e0f2fe;
   font-size: 12px;
 }
 
-.jarvis-core.thinking .ring-inner,
-.jarvis-core.thinking .core-center {
-  animation-duration: 1.2s;
+.brain-label span {
+  color: #67e8f9;
+  font-size: 12px;
 }
 
-.telemetry-strip {
-  position: absolute;
-  bottom: 26px;
-  display: flex;
-  align-items: end;
-  gap: 7px;
-  height: 34px;
+.brain-display.thinking .brain-outline {
+  animation-duration: 1.5s;
+  stroke: rgba(167, 243, 208, 1);
 }
 
-.telemetry-strip span {
-  display: block;
-  width: 4px;
-  height: 12px;
-  border-radius: 4px;
-  background: #67e8f9;
-  opacity: 0.7;
-  animation: signal-rise 1.3s ease-in-out infinite;
+.brain-display.thinking .brain-fold {
+  animation-duration: 1.35s;
+  stroke: rgba(167, 243, 208, 1);
 }
 
-.telemetry-strip span:nth-child(2) {
-  animation-delay: 0.12s;
+.brain-display.thinking .synapse-nodes circle {
+  animation-duration: 0.9s;
 }
 
-.telemetry-strip span:nth-child(3) {
-  animation-delay: 0.24s;
-}
-
-.telemetry-strip span:nth-child(4) {
-  animation-delay: 0.36s;
-}
-
-.telemetry-strip span:nth-child(5) {
-  animation-delay: 0.48s;
+.brain-display.thinking .brain-waves span {
+  animation-duration: 0.95s;
 }
 
 .message-list {
@@ -373,41 +409,55 @@ input {
   opacity: 0.62;
 }
 
-@keyframes spin-clockwise {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes spin-counter {
-  to {
-    transform: rotate(-360deg);
-  }
-}
-
-@keyframes pulse-ring {
+@keyframes brain-breathe {
   0%,
   100% {
-    opacity: 0.62;
-    transform: scale(0.98);
+    opacity: 0.76;
+    transform: translateY(0) scale(0.99);
   }
 
   50% {
     opacity: 1;
-    transform: scale(1.04);
+    transform: translateY(-2px) scale(1.02);
   }
 }
 
-@keyframes signal-rise {
+@keyframes neural-flow {
   0%,
   100% {
-    height: 10px;
-    opacity: 0.42;
+    stroke-dashoffset: 0;
+    opacity: 0.5;
   }
 
   50% {
-    height: 32px;
+    stroke-dashoffset: -130;
     opacity: 1;
+  }
+}
+
+@keyframes synapse-pulse {
+  0%,
+  100% {
+    r: 3.6px;
+    opacity: 0.55;
+  }
+
+  50% {
+    r: 6px;
+    opacity: 1;
+  }
+}
+
+@keyframes wave-scan {
+  0%,
+  100% {
+    opacity: 0.18;
+    translate: -18px 0;
+  }
+
+  50% {
+    opacity: 0.9;
+    translate: 18px 0;
   }
 }
 
@@ -440,12 +490,8 @@ input {
     min-height: 250px;
   }
 
-  .jarvis-core {
-    width: min(230px, 78vw);
-  }
-
-  .core-center {
-    width: 102px;
-    height: 102px;
+  .brain-display {
+    width: min(360px, 90vw);
+    min-height: 216px;
   }
 }
