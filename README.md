@@ -69,4 +69,4 @@ JARVIS uses `backend/memory/memory.json` for local user memory. The first seeded
 
 ## Tools
 
-JARVIS tools live in `backend/tools/`. The first tool is `weather.py`, which uses Open-Meteo for hourly temperature data.
+JARVIS tools live in `backend/tools/`. The first tool is `weather.py`, which uses Open-Meteo for current conditions including temperature, rain, humidity, cloud cover, and wind.
