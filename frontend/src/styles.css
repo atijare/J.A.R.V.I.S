@@ -25,7 +25,7 @@ input {
 
 .app-shell {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: minmax(220px, 280px) minmax(300px, 1fr) minmax(330px, 430px);
   min-height: 100vh;
   background:
     linear-gradient(180deg, rgba(15, 23, 42, 0.72), rgba(11, 15, 20, 0.95)),
@@ -123,11 +123,20 @@ input {
   background: #22c55e;
 }
 
-.chat-panel {
+.workspace {
   display: grid;
-  grid-template-rows: auto minmax(280px, 38vh) minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 100vh;
+  place-items: center;
+}
+
+.chat-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 100vh;
+  border-left: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(7, 12, 18, 0.64);
 }
 
 .chat-header {
@@ -157,9 +166,9 @@ input {
   display: grid;
   align-items: center;
   justify-items: center;
-  min-height: 280px;
+  width: 100%;
+  min-height: 100vh;
   overflow: hidden;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
   background:
     linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
     linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
@@ -361,7 +370,7 @@ input {
 }
 
 .message {
-  width: min(720px, 100%);
+  width: min(100%, 720px);
   padding: 14px 16px;
   border: 1px solid rgba(148, 163, 184, 0.18);
   border-radius: 8px;
@@ -523,11 +532,14 @@ input {
   }
 
   .chat-panel {
-    grid-template-rows: auto 250px minmax(0, 1fr) auto;
+    min-height: calc(100vh - 320px);
+    border-left: 0;
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
   }
 
+  .workspace,
   .jarvis-stage {
-    min-height: 250px;
+    min-height: 320px;
   }
 
   .hologram-display {

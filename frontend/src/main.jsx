@@ -105,15 +105,7 @@ function App() {
         </div>
       </aside>
 
-      <section className="chat-panel" aria-label="JARVIS chat">
-        <header className="chat-header">
-          <div>
-            <p className="eyebrow">Assistant Console</p>
-            <h2>Conversation</h2>
-          </div>
-          <div className="model-pill">Qwen via Ollama</div>
-        </header>
-
+      <section className="workspace" aria-label="JARVIS workspace">
         <section className="jarvis-stage" aria-label="Animated JARVIS interface">
           <div className={`hologram-display ${isSending ? "thinking" : ""}`}>
             <svg
@@ -190,6 +182,16 @@ function App() {
             </div>
           </div>
         </section>
+      </section>
+
+      <section className="chat-panel" aria-label="JARVIS chat">
+        <header className="chat-header">
+          <div>
+            <p className="eyebrow">Assistant Console</p>
+            <h2>Conversation</h2>
+          </div>
+          <div className="model-pill">Qwen via Ollama</div>
+        </header>
 
         <div className="message-list">
           {messages.map((message, index) => (
