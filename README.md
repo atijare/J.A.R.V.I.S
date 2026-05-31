@@ -52,6 +52,7 @@ Optional `backend/.env` settings:
 ```text
 OLLAMA_BASE_URL=http://127.0.0.1:11434
 OLLAMA_MODEL=qwen2.5:7b
+WEATHER_API_URL=https://api.open-meteo.com/v1/forecast
 ```
 
 ## Memory
@@ -67,4 +68,4 @@ JARVIS uses `backend/memory/memory.json` for local user memory. The first seeded
 
 ## Tools
 
-JARVIS tools live in `backend/tools/`. The first scaffolded tool is `weather.py`, which is ready for a live weather API endpoint.
+JARVIS tools live in `backend/tools/`. The first tool is `weather.py`, which uses Open-Meteo for hourly temperature data.
