@@ -13,6 +13,7 @@ Python-based JARVIS assistant project.
 |   |   +-- memory_manager.py
 |   |   +-- memory.json
 |   +-- tools/
+|   |   +-- weather.py
 |   +-- voice/
 |   +-- config.py
 |   +-- main.py
@@ -63,3 +64,7 @@ JARVIS uses `backend/memory/memory.json` for local user memory. The first seeded
   "address_user_as": "Sir"
 }
 ```
+
+## Tools
+
+JARVIS tools live in `backend/tools/`. The first scaffolded tool is `weather.py`, which is ready for a live weather API endpoint.
