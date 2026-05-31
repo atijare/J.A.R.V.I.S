@@ -12,6 +12,40 @@ const INITIAL_MESSAGES = [
   },
 ];
 
+const HOLOGRAM_NODES = [
+  [74, 142, 2.4],
+  [86, 106, 1.7],
+  [101, 199, 2.1],
+  [119, 81, 1.8],
+  [128, 166, 3],
+  [151, 115, 2.3],
+  [168, 226, 2.2],
+  [184, 83, 1.9],
+  [204, 146, 3.4],
+  [226, 63, 2.2],
+  [244, 116, 2.6],
+  [264, 204, 2.4],
+  [281, 88, 1.8],
+  [304, 150, 3.2],
+  [323, 105, 2],
+  [338, 188, 2.3],
+  [360, 136, 1.9],
+  [372, 216, 1.6],
+];
+
+const HOLOGRAM_LINKS = [
+  [74, 142, 204, 146],
+  [101, 199, 204, 146],
+  [128, 166, 244, 116],
+  [151, 115, 304, 150],
+  [168, 226, 264, 204],
+  [184, 83, 304, 150],
+  [204, 146, 338, 188],
+  [226, 63, 323, 105],
+  [244, 116, 360, 136],
+  [281, 88, 338, 188],
+];
+
 function App() {
   const [messages, setMessages] = React.useState(INITIAL_MESSAGES);
   const [input, setInput] = React.useState("");
@@ -111,13 +145,19 @@ function App() {
             <svg
               aria-hidden="true"
               className="hologram-visual"
-              viewBox="0 0 420 300"
+              viewBox="0 0 460 320"
             >
               <defs>
-                <radialGradient id="hologramCore" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#fff7ad" stopOpacity="1" />
-                  <stop offset="38%" stopColor="#f59e0b" stopOpacity="0.62" />
+                <radialGradient id="hologramCore" cx="47%" cy="48%" r="58%">
+                  <stop offset="0%" stopColor="#fff7bf" stopOpacity="1" />
+                  <stop offset="22%" stopColor="#facc15" stopOpacity="0.92" />
+                  <stop offset="58%" stopColor="#f97316" stopOpacity="0.34" />
                   <stop offset="100%" stopColor="#7c2d12" stopOpacity="0" />
+                </radialGradient>
+                <radialGradient id="sphereWash" cx="47%" cy="50%" r="58%">
+                  <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.16" />
+                  <stop offset="55%" stopColor="#f59e0b" stopOpacity="0.08" />
+                  <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
                 </radialGradient>
                 <filter id="hologramGlow" x="-40%" y="-40%" width="180%" height="180%">
                   <feGaussianBlur stdDeviation="4" result="blur" />
@@ -126,44 +166,73 @@ function App() {
                     <feMergeNode in="SourceGraphic" />
                   </feMerge>
                 </filter>
+                <filter id="hotGlow" x="-80%" y="-80%" width="260%" height="260%">
+                  <feGaussianBlur stdDeviation="9" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
               </defs>
 
-              <g className="hologram-shell" filter="url(#hologramGlow)">
-                <circle cx="210" cy="150" r="88" />
-                <ellipse cx="210" cy="150" rx="118" ry="42" />
-                <ellipse cx="210" cy="150" rx="42" ry="118" />
-                <ellipse cx="210" cy="150" rx="102" ry="72" transform="rotate(-28 210 150)" />
-                <ellipse cx="210" cy="150" rx="102" ry="72" transform="rotate(28 210 150)" />
+              <g className="hologram-backdrop">
+                <path d="M10 208c88-72 182-96 282-74 64 14 116 45 158 91" />
+                <path d="M36 83c67 8 126 0 176-24 50-23 114-24 190 0" />
+                <path d="M18 247c77-19 142-18 196 4 75 30 151 26 228-12" />
               </g>
 
+              <g className="hologram-shell" filter="url(#hologramGlow)">
+                <circle cx="226" cy="156" r="122" />
+                <circle cx="226" cy="156" r="94" />
+                <ellipse cx="226" cy="156" rx="164" ry="50" />
+                <ellipse cx="226" cy="156" rx="54" ry="136" />
+                <ellipse cx="226" cy="156" rx="142" ry="82" transform="rotate(-31 226 156)" />
+                <ellipse cx="226" cy="156" rx="142" ry="82" transform="rotate(30 226 156)" />
+                <path d="M105 159c40-68 116-97 202-68 37 13 67 37 91 71" />
+                <path d="M95 188c62-28 122-28 181 0 38 18 73 19 106 2" />
+              </g>
+
+              <circle className="hologram-sphere-wash" cx="226" cy="156" r="128" />
+
               <g className="hologram-spokes">
-                <line x1="210" y1="150" x2="110" y2="122" />
-                <line x1="210" y1="150" x2="306" y2="106" />
-                <line x1="210" y1="150" x2="326" y2="176" />
-                <line x1="210" y1="150" x2="160" y2="232" />
-                <line x1="210" y1="150" x2="132" y2="198" />
-                <line x1="210" y1="150" x2="248" y2="62" />
+                <line x1="204" y1="146" x2="74" y2="142" />
+                <line x1="204" y1="146" x2="128" y2="166" />
+                <line x1="204" y1="146" x2="151" y2="115" />
+                <line x1="204" y1="146" x2="226" y2="63" />
+                <line x1="204" y1="146" x2="304" y2="150" />
+                <line x1="204" y1="146" x2="338" y2="188" />
+                <line x1="204" y1="146" x2="168" y2="226" />
+                <line x1="204" y1="146" x2="360" y2="136" />
               </g>
 
               <g className="hologram-orbits">
-                <path d="M98 157c42-48 104-67 172-39 29 12 51 31 67 53" />
-                <path d="M111 115c57-19 112-13 163 17 30 18 52 43 66 75" />
-                <path d="M126 211c54 19 112 14 166-20 24-15 42-34 54-58" />
+                <path d="M60 169c55-65 137-91 228-54 47 19 84 52 112 96" />
+                <path d="M74 113c76-35 151-31 224 13 47 28 79 67 96 118" />
+                <path d="M84 237c74 29 150 22 225-23 36-22 63-50 80-85" />
+                <path d="M89 91c35 86 93 137 176 152 49 9 92-2 130-33" />
+                <path d="M96 251c20-68 62-119 126-153 42-22 89-31 142-25" />
               </g>
 
-              <circle className="hologram-core" cx="210" cy="150" r="28" />
+              <g className="hologram-links">
+                {HOLOGRAM_LINKS.map(([x1, y1, x2, y2]) => (
+                  <line key={`${x1}-${y1}-${x2}-${y2}`} x1={x1} y1={y1} x2={x2} y2={y2} />
+                ))}
+              </g>
+
+              <g className="hologram-energy">
+                <path d="M58 190c47-52 97-76 151-72 48 4 84 28 109 73" />
+                <path d="M99 118c37 34 78 47 122 39 33-7 63-23 90-50" />
+                <path d="M82 221c80-14 143-6 189 24 36 23 76 22 120-3" />
+                <path d="M125 70c35 54 67 83 98 87 44 7 84-29 120-106" />
+              </g>
+
+              <circle className="hologram-core" cx="204" cy="146" r="31" />
+              <circle className="hologram-hotspot" cx="204" cy="146" r="9" />
 
               <g className="hologram-particles">
-                <circle cx="110" cy="122" r="3" />
-                <circle cx="306" cy="106" r="3" />
-                <circle cx="326" cy="176" r="3" />
-                <circle cx="160" cy="232" r="3" />
-                <circle cx="132" cy="198" r="3" />
-                <circle cx="248" cy="62" r="3" />
-                <circle cx="173" cy="90" r="2.5" />
-                <circle cx="282" cy="218" r="2.5" />
-                <circle cx="92" cy="155" r="2.5" />
-                <circle cx="348" cy="146" r="2.5" />
+                {HOLOGRAM_NODES.map(([cx, cy, r]) => (
+                  <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} />
+                ))}
               </g>
             </svg>
 

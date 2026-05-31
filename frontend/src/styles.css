@@ -170,86 +170,141 @@ input {
   min-height: 100vh;
   overflow: hidden;
   background:
-    linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-    rgba(2, 6, 12, 0.42);
-  background-size: 34px 34px;
+    radial-gradient(circle at 44% 48%, rgba(245, 158, 11, 0.14), transparent 30%),
+    radial-gradient(circle at 22% 36%, rgba(14, 165, 233, 0.13), transparent 24%),
+    linear-gradient(115deg, rgba(5, 12, 21, 0.7), rgba(2, 6, 12, 0.97)),
+    rgba(2, 6, 12, 0.84);
 }
 
 .jarvis-stage::before,
 .jarvis-stage::after {
   position: absolute;
-  inset: 16px;
-  border: 1px solid rgba(45, 212, 191, 0.12);
-  border-radius: 8px;
   content: "";
   pointer-events: none;
 }
 
+.jarvis-stage::before {
+  inset: 0;
+  background:
+    linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, transparent, rgba(14, 165, 233, 0.12), transparent);
+  background-size: 36px 36px, 36px 36px, 100% 100%;
+  mask-image: radial-gradient(circle at center, black 0 46%, transparent 72%);
+}
+
 .jarvis-stage::after {
-  inset: 34px;
-  border-color: rgba(125, 211, 252, 0.12);
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(56, 189, 248, 0.16), transparent 18%, transparent 82%, rgba(56, 189, 248, 0.12)),
+    linear-gradient(180deg, rgba(15, 23, 42, 0.22), transparent 34%, rgba(2, 6, 12, 0.46));
 }
 
 .hologram-display {
   position: relative;
   display: grid;
   place-items: center;
-  width: min(500px, 88vw);
-  min-height: 240px;
+  width: min(720px, 88vw);
+  min-height: 420px;
 }
 
 .hologram-visual {
   width: 100%;
-  max-width: 500px;
-  filter: drop-shadow(0 0 20px rgba(245, 158, 11, 0.28));
+  max-width: 720px;
+  filter:
+    drop-shadow(0 0 14px rgba(245, 158, 11, 0.54))
+    drop-shadow(0 0 42px rgba(180, 83, 9, 0.34));
   overflow: visible;
+}
+
+.hologram-backdrop {
+  fill: none;
+  stroke: rgba(56, 189, 248, 0.16);
+  stroke-linecap: round;
+  stroke-width: 8;
+  opacity: 0.72;
+  filter: blur(0.2px);
+}
+
+.hologram-sphere-wash {
+  fill: url("#sphereWash");
+  filter: url("#hotGlow");
 }
 
 .hologram-shell {
   fill: none;
-  stroke: rgba(251, 191, 36, 0.48);
-  stroke-width: 1.6;
-  transform-origin: 210px 150px;
-  animation: sphere-rotate 18s linear infinite;
+  stroke: rgba(251, 191, 36, 0.42);
+  stroke-width: 1.35;
+  transform-origin: 226px 156px;
+  animation: sphere-rotate 22s linear infinite;
 }
 
 .hologram-shell circle {
-  fill: rgba(120, 53, 15, 0.1);
-  stroke-width: 2;
+  fill: rgba(120, 53, 15, 0.08);
+  stroke-width: 1.8;
 }
 
 .hologram-spokes line {
-  stroke: rgba(253, 186, 116, 0.42);
-  stroke-width: 1.3;
-  stroke-dasharray: 6 9;
+  stroke: rgba(253, 186, 116, 0.48);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 11;
   animation: spoke-flicker 2.4s ease-in-out infinite;
 }
 
 .hologram-orbits {
   fill: none;
-  stroke: rgba(251, 146, 60, 0.86);
+  stroke: rgba(251, 146, 60, 0.92);
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 2.2;
-  stroke-dasharray: 44 180;
-  animation: orbit-flow 4s ease-in-out infinite;
+  stroke-width: 2.4;
+  stroke-dasharray: 28 92;
+  animation: orbit-flow 3.5s ease-in-out infinite;
   filter: url("#hologramGlow");
 }
 
-.hologram-orbits path:nth-child(2) {
+.hologram-orbits path:nth-child(2),
+.hologram-energy path:nth-child(2) {
   animation-delay: 0.35s;
 }
 
-.hologram-orbits path:nth-child(3) {
+.hologram-orbits path:nth-child(3),
+.hologram-energy path:nth-child(3) {
   animation-delay: 0.7s;
+}
+
+.hologram-orbits path:nth-child(4),
+.hologram-energy path:nth-child(4) {
+  animation-delay: 1.05s;
+}
+
+.hologram-links line {
+  stroke: rgba(252, 211, 77, 0.22);
+  stroke-width: 1;
+}
+
+.hologram-energy {
+  fill: none;
+  stroke: rgba(254, 243, 199, 0.92);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+  stroke-dasharray: 8 34;
+  animation: energy-sweep 2.2s linear infinite;
+  filter: url("#hotGlow");
 }
 
 .hologram-core {
   fill: url("#hologramCore");
   stroke: rgba(254, 243, 199, 0.9);
-  stroke-width: 2;
+  stroke-width: 2.2;
   animation: core-pulse 2.6s ease-in-out infinite;
+  filter: url("#hotGlow");
+}
+
+.hologram-hotspot {
+  fill: #fffbeb;
+  filter: url("#hotGlow");
+  animation: hotspot-flare 1.6s ease-in-out infinite;
 }
 
 .hologram-particles circle {
@@ -471,6 +526,12 @@ input {
   }
 }
 
+@keyframes energy-sweep {
+  to {
+    stroke-dashoffset: -168;
+  }
+}
+
 @keyframes core-pulse {
   0%,
   100% {
@@ -481,6 +542,19 @@ input {
   50% {
     r: 31px;
     opacity: 1;
+  }
+}
+
+@keyframes hotspot-flare {
+  0%,
+  100% {
+    opacity: 0.6;
+    r: 6px;
+  }
+
+  50% {
+    opacity: 1;
+    r: 12px;
   }
 }
 
@@ -543,7 +617,7 @@ input {
   }
 
   .hologram-display {
-    width: min(380px, 92vw);
-    min-height: 216px;
+    width: min(420px, 94vw);
+    min-height: 280px;
   }
 }
