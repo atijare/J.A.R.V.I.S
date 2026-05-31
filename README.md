@@ -20,6 +20,9 @@ Python-based JARVIS assistant project.
 |   +-- requirements.txt
 |   +-- .env
 +-- frontend/
+|   +-- src/
+|   +-- index.html
+|   +-- package.json
 +-- docs/
 +-- tests/
 +-- .gitignore
@@ -53,6 +56,21 @@ Optional `backend/.env` settings:
 OLLAMA_BASE_URL=http://127.0.0.1:11434
 OLLAMA_MODEL=qwen2.5:7b
 WEATHER_API_URL=https://api.open-meteo.com/v1/forecast
+```
+
+## Run Frontend
+
+From inside `frontend/`:
+
+```powershell
+npm install
+npm run dev
+```
+
+Then open:
+
+```text
+http://127.0.0.1:5173
 ```
 
 ## Memory
