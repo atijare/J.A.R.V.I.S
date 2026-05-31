@@ -115,65 +115,78 @@ function App() {
         </header>
 
         <section className="jarvis-stage" aria-label="Animated JARVIS interface">
-          <div className={`brain-display ${isSending ? "thinking" : ""}`}>
+          <div className={`hologram-display ${isSending ? "thinking" : ""}`}>
             <svg
               aria-hidden="true"
-              className="brain-visual"
+              className="hologram-visual"
               viewBox="0 0 420 300"
             >
               <defs>
-                <filter id="brainGlow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="3" result="blur" />
+                <radialGradient id="hologramCore" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#fff7ad" stopOpacity="1" />
+                  <stop offset="38%" stopColor="#f59e0b" stopOpacity="0.62" />
+                  <stop offset="100%" stopColor="#7c2d12" stopOpacity="0" />
+                </radialGradient>
+                <filter id="hologramGlow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
                   <feMerge>
                     <feMergeNode in="blur" />
                     <feMergeNode in="SourceGraphic" />
                   </feMerge>
                 </filter>
               </defs>
-              <path
-                className="brain-outline"
-                d="M151 229c-33-3-57-25-57-57 0-16 7-31 19-42-1-4-2-8-2-13 0-27 22-49 49-49 7 0 14 2 20 4 10-20 31-34 55-34 30 0 55 21 61 50 24 3 42 23 42 48 0 12-4 23-12 32 7 9 11 20 11 32 0 29-24 53-53 53H151Z"
-              />
-              <path
-                className="brain-fold fold-a"
-                d="M148 128c15-22 43-25 61-8 13 12 14 33-4 44-20 12-51 5-62 27"
-              />
-              <path
-                className="brain-fold fold-b"
-                d="M227 78c-22 16-24 42-4 58 17 14 45 7 58 28 11 18-5 39-27 42"
-              />
-              <path
-                className="brain-fold fold-c"
-                d="M174 91c-8 26 8 45 33 47 24 2 39 16 36 39-2 17-18 29-39 31"
-              />
-              <path
-                className="brain-fold fold-d"
-                d="M278 102c-17 9-23 26-13 41 9 13 27 17 40 30 12 13 10 33-9 43"
-              />
-              <path
-                className="brain-fold fold-e"
-                d="M128 169c17-7 36-4 49 9 12 12 15 29 7 46"
-              />
-              <g className="synapse-nodes">
-                <circle cx="148" cy="128" r="4" />
-                <circle cx="205" cy="164" r="4" />
-                <circle cx="227" cy="78" r="4" />
-                <circle cx="281" cy="164" r="4" />
-                <circle cx="184" cy="224" r="4" />
-                <circle cx="296" cy="216" r="4" />
+
+              <g className="hologram-shell" filter="url(#hologramGlow)">
+                <circle cx="210" cy="150" r="88" />
+                <ellipse cx="210" cy="150" rx="118" ry="42" />
+                <ellipse cx="210" cy="150" rx="42" ry="118" />
+                <ellipse cx="210" cy="150" rx="102" ry="72" transform="rotate(-28 210 150)" />
+                <ellipse cx="210" cy="150" rx="102" ry="72" transform="rotate(28 210 150)" />
+              </g>
+
+              <g className="hologram-spokes">
+                <line x1="210" y1="150" x2="110" y2="122" />
+                <line x1="210" y1="150" x2="306" y2="106" />
+                <line x1="210" y1="150" x2="326" y2="176" />
+                <line x1="210" y1="150" x2="160" y2="232" />
+                <line x1="210" y1="150" x2="132" y2="198" />
+                <line x1="210" y1="150" x2="248" y2="62" />
+              </g>
+
+              <g className="hologram-orbits">
+                <path d="M98 157c42-48 104-67 172-39 29 12 51 31 67 53" />
+                <path d="M111 115c57-19 112-13 163 17 30 18 52 43 66 75" />
+                <path d="M126 211c54 19 112 14 166-20 24-15 42-34 54-58" />
+              </g>
+
+              <circle className="hologram-core" cx="210" cy="150" r="28" />
+
+              <g className="hologram-particles">
+                <circle cx="110" cy="122" r="3" />
+                <circle cx="306" cy="106" r="3" />
+                <circle cx="326" cy="176" r="3" />
+                <circle cx="160" cy="232" r="3" />
+                <circle cx="132" cy="198" r="3" />
+                <circle cx="248" cy="62" r="3" />
+                <circle cx="173" cy="90" r="2.5" />
+                <circle cx="282" cy="218" r="2.5" />
+                <circle cx="92" cy="155" r="2.5" />
+                <circle cx="348" cy="146" r="2.5" />
               </g>
             </svg>
 
-            <div className="brain-waves" aria-hidden="true">
+            <div className="hologram-sparks" aria-hidden="true">
+              <span />
+              <span />
               <span />
               <span />
               <span />
               <span />
             </div>
 
-            <div className="brain-label">
+            <div className="hologram-label">
               <strong>J.A.R.V.I.S</strong>
-              <span>{isSending ? "Neural activity" : "Cognitive standby"}</span>
+              <span>{isSending ? "Cognitive wavefront" : "Holographic standby"}</span>
             </div>
           </div>
         </section>

@@ -64,8 +64,8 @@ input {
 .chat-header p,
 .message p,
 .status-panel p,
-.brain-label strong,
-.brain-label span {
+.hologram-label strong,
+.hologram-label span {
   margin: 0;
 }
 
@@ -182,150 +182,173 @@ input {
   border-color: rgba(125, 211, 252, 0.12);
 }
 
-.brain-display {
+.hologram-display {
   position: relative;
   display: grid;
   place-items: center;
-  width: min(440px, 86vw);
+  width: min(500px, 88vw);
   min-height: 240px;
 }
 
-.brain-visual {
+.hologram-visual {
   width: 100%;
-  max-width: 420px;
-  filter: drop-shadow(0 0 18px rgba(45, 212, 191, 0.2));
+  max-width: 500px;
+  filter: drop-shadow(0 0 20px rgba(245, 158, 11, 0.28));
   overflow: visible;
 }
 
-.brain-outline {
-  fill: rgba(13, 28, 38, 0.84);
-  stroke: rgba(103, 232, 249, 0.9);
-  stroke-width: 3;
-  filter: url("#brainGlow");
-  animation: brain-breathe 4s ease-in-out infinite;
+.hologram-shell {
+  fill: none;
+  stroke: rgba(251, 191, 36, 0.48);
+  stroke-width: 1.6;
+  transform-origin: 210px 150px;
+  animation: sphere-rotate 18s linear infinite;
 }
 
-.brain-fold {
+.hologram-shell circle {
+  fill: rgba(120, 53, 15, 0.1);
+  stroke-width: 2;
+}
+
+.hologram-spokes line {
+  stroke: rgba(253, 186, 116, 0.42);
+  stroke-width: 1.3;
+  stroke-dasharray: 6 9;
+  animation: spoke-flicker 2.4s ease-in-out infinite;
+}
+
+.hologram-orbits {
   fill: none;
-  stroke: rgba(45, 212, 191, 0.82);
+  stroke: rgba(251, 146, 60, 0.86);
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 3;
-  stroke-dasharray: 32 140;
-  animation: neural-flow 4.2s ease-in-out infinite;
+  stroke-width: 2.2;
+  stroke-dasharray: 44 180;
+  animation: orbit-flow 4s ease-in-out infinite;
+  filter: url("#hologramGlow");
 }
 
-.fold-b {
+.hologram-orbits path:nth-child(2) {
   animation-delay: 0.35s;
 }
 
-.fold-c {
+.hologram-orbits path:nth-child(3) {
   animation-delay: 0.7s;
 }
 
-.fold-d {
-  animation-delay: 1.05s;
+.hologram-core {
+  fill: url("#hologramCore");
+  stroke: rgba(254, 243, 199, 0.9);
+  stroke-width: 2;
+  animation: core-pulse 2.6s ease-in-out infinite;
 }
 
-.fold-e {
-  animation-delay: 1.4s;
+.hologram-particles circle {
+  fill: #fde68a;
+  opacity: 0.84;
+  filter: url("#hologramGlow");
+  animation: particle-pulse 2.2s ease-in-out infinite;
 }
 
-.synapse-nodes circle {
-  fill: #a7f3d0;
-  opacity: 0.75;
-  animation: synapse-pulse 2.4s ease-in-out infinite;
-}
-
-.synapse-nodes circle:nth-child(2n) {
+.hologram-particles circle:nth-child(2n) {
   animation-delay: 0.42s;
 }
 
-.synapse-nodes circle:nth-child(3n) {
+.hologram-particles circle:nth-child(3n) {
   animation-delay: 0.84s;
 }
 
-.brain-waves {
+.hologram-sparks {
   position: absolute;
-  inset: 44px 10px auto;
-  height: 150px;
+  inset: 0;
   pointer-events: none;
 }
 
-.brain-waves span {
+.hologram-sparks span {
   position: absolute;
-  inset: 50% 0 auto;
-  height: 2px;
+  width: 3px;
+  height: 3px;
   border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(125, 211, 252, 0.26),
-    rgba(45, 212, 191, 0.7),
-    rgba(125, 211, 252, 0.26),
-    transparent
-  );
+  background: #fbbf24;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.88);
   transform-origin: center;
-  animation: wave-scan 2.8s ease-in-out infinite;
+  animation: spark-drift 3.8s ease-in-out infinite;
 }
 
-.brain-waves span:nth-child(1) {
-  transform: translateY(-58px) scaleX(0.72);
+.hologram-sparks span:nth-child(1) {
+  left: 22%;
+  top: 34%;
 }
 
-.brain-waves span:nth-child(2) {
-  transform: translateY(-22px) scaleX(0.9);
-  animation-delay: 0.18s;
+.hologram-sparks span:nth-child(2) {
+  left: 70%;
+  top: 28%;
+  animation-delay: 0.35s;
 }
 
-.brain-waves span:nth-child(3) {
-  transform: translateY(22px) scaleX(0.9);
-  animation-delay: 0.36s;
+.hologram-sparks span:nth-child(3) {
+  left: 78%;
+  top: 61%;
+  animation-delay: 0.7s;
 }
 
-.brain-waves span:nth-child(4) {
-  transform: translateY(58px) scaleX(0.72);
-  animation-delay: 0.54s;
+.hologram-sparks span:nth-child(4) {
+  left: 31%;
+  top: 72%;
+  animation-delay: 1.05s;
 }
 
-.brain-label {
+.hologram-sparks span:nth-child(5) {
+  left: 48%;
+  top: 20%;
+  animation-delay: 1.4s;
+}
+
+.hologram-sparks span:nth-child(6) {
+  left: 55%;
+  top: 78%;
+  animation-delay: 1.75s;
+}
+
+.hologram-label {
   position: absolute;
   bottom: 10px;
   display: grid;
   gap: 4px;
   justify-items: center;
   padding: 8px 12px;
-  border: 1px solid rgba(103, 232, 249, 0.22);
+  border: 1px solid rgba(251, 191, 36, 0.28);
   border-radius: 8px;
-  background: rgba(8, 20, 28, 0.72);
+  background: rgba(20, 12, 4, 0.72);
 }
 
-.brain-label strong {
-  color: #e0f2fe;
+.hologram-label strong {
+  color: #fef3c7;
   font-size: 12px;
 }
 
-.brain-label span {
-  color: #67e8f9;
+.hologram-label span {
+  color: #fbbf24;
   font-size: 12px;
 }
 
-.brain-display.thinking .brain-outline {
-  animation-duration: 1.5s;
-  stroke: rgba(167, 243, 208, 1);
+.hologram-display.thinking .hologram-shell {
+  animation-duration: 8s;
+  stroke: rgba(253, 224, 71, 0.8);
 }
 
-.brain-display.thinking .brain-fold {
+.hologram-display.thinking .hologram-orbits {
   animation-duration: 1.35s;
-  stroke: rgba(167, 243, 208, 1);
+  stroke: rgba(254, 243, 199, 0.96);
 }
 
-.brain-display.thinking .synapse-nodes circle {
+.hologram-display.thinking .hologram-core,
+.hologram-display.thinking .hologram-particles circle {
   animation-duration: 0.9s;
 }
 
-.brain-display.thinking .brain-waves span {
-  animation-duration: 0.95s;
+.hologram-display.thinking .hologram-sparks span {
+  animation-duration: 1.4s;
 }
 
 .message-list {
@@ -409,55 +432,72 @@ input {
   opacity: 0.62;
 }
 
-@keyframes brain-breathe {
-  0%,
-  100% {
-    opacity: 0.76;
-    transform: translateY(0) scale(0.99);
-  }
-
-  50% {
-    opacity: 1;
-    transform: translateY(-2px) scale(1.02);
+@keyframes sphere-rotate {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-@keyframes neural-flow {
+@keyframes spoke-flicker {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@keyframes orbit-flow {
   0%,
   100% {
     stroke-dashoffset: 0;
-    opacity: 0.5;
+    opacity: 0.46;
   }
 
   50% {
-    stroke-dashoffset: -130;
+    stroke-dashoffset: -160;
     opacity: 1;
   }
 }
 
-@keyframes synapse-pulse {
+@keyframes core-pulse {
   0%,
   100% {
-    r: 3.6px;
-    opacity: 0.55;
+    r: 22px;
+    opacity: 0.7;
   }
 
   50% {
-    r: 6px;
+    r: 31px;
     opacity: 1;
   }
 }
 
-@keyframes wave-scan {
+@keyframes particle-pulse {
   0%,
   100% {
-    opacity: 0.18;
-    translate: -18px 0;
+    opacity: 0.42;
+    transform: scale(0.85);
   }
 
   50% {
-    opacity: 0.9;
-    translate: 18px 0;
+    opacity: 1;
+    transform: scale(1.45);
+  }
+}
+
+@keyframes spark-drift {
+  0%,
+  100% {
+    opacity: 0.25;
+    translate: 0 0;
+  }
+
+  50% {
+    opacity: 1;
+    translate: 18px -12px;
   }
 }
 
@@ -490,8 +530,8 @@ input {
     min-height: 250px;
   }
 
-  .brain-display {
-    width: min(360px, 90vw);
+  .hologram-display {
+    width: min(380px, 92vw);
     min-height: 216px;
   }
 }
