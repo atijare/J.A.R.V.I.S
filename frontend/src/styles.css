@@ -63,7 +63,8 @@ input {
 .chat-header h2,
 .chat-header p,
 .message p,
-.status-panel p {
+.status-panel p,
+.core-center strong {
   margin: 0;
 }
 
@@ -123,7 +124,7 @@ input {
 
 .chat-panel {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto minmax(280px, 38vh) minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 100vh;
 }
@@ -148,6 +149,147 @@ input {
   color: #bae6fd;
   background: rgba(14, 165, 233, 0.08);
   font-size: 13px;
+}
+
+.jarvis-stage {
+  position: relative;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-height: 280px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  background:
+    linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    rgba(2, 6, 12, 0.42);
+  background-size: 34px 34px;
+}
+
+.jarvis-stage::before,
+.jarvis-stage::after {
+  position: absolute;
+  inset: 16px;
+  border: 1px solid rgba(45, 212, 191, 0.12);
+  border-radius: 8px;
+  content: "";
+  pointer-events: none;
+}
+
+.jarvis-stage::after {
+  inset: 34px;
+  border-color: rgba(125, 211, 252, 0.12);
+}
+
+.jarvis-core {
+  position: relative;
+  display: grid;
+  width: min(280px, 72vw);
+  aspect-ratio: 1;
+  place-items: center;
+}
+
+.core-ring,
+.core-scanner,
+.core-center {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.core-ring {
+  border: 1px solid rgba(45, 212, 191, 0.48);
+}
+
+.ring-outer {
+  inset: 0;
+  border-style: dashed;
+  animation: spin-clockwise 18s linear infinite;
+}
+
+.ring-middle {
+  inset: 36px;
+  border-color: rgba(125, 211, 252, 0.58);
+  border-style: dotted;
+  animation: spin-counter 12s linear infinite;
+}
+
+.ring-inner {
+  inset: 72px;
+  border-color: rgba(226, 232, 240, 0.36);
+  box-shadow: inset 0 0 22px rgba(45, 212, 191, 0.14);
+  animation: pulse-ring 2.8s ease-in-out infinite;
+}
+
+.core-scanner {
+  inset: 18px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 292deg,
+    rgba(45, 212, 191, 0.38) 330deg,
+    transparent 360deg
+  );
+  mask: radial-gradient(circle, transparent 58%, #000 59%, #000 68%, transparent 69%);
+  animation: spin-clockwise 5.5s linear infinite;
+}
+
+.core-center {
+  display: grid;
+  width: 118px;
+  height: 118px;
+  place-items: center;
+  border: 1px solid rgba(45, 212, 191, 0.52);
+  color: #99f6e4;
+  background: rgba(8, 20, 28, 0.92);
+  box-shadow:
+    0 0 24px rgba(45, 212, 191, 0.18),
+    inset 0 0 18px rgba(125, 211, 252, 0.1);
+}
+
+.core-center strong {
+  align-self: start;
+  color: #e0f2fe;
+  font-size: 12px;
+}
+
+.jarvis-core.thinking .ring-inner,
+.jarvis-core.thinking .core-center {
+  animation-duration: 1.2s;
+}
+
+.telemetry-strip {
+  position: absolute;
+  bottom: 26px;
+  display: flex;
+  align-items: end;
+  gap: 7px;
+  height: 34px;
+}
+
+.telemetry-strip span {
+  display: block;
+  width: 4px;
+  height: 12px;
+  border-radius: 4px;
+  background: #67e8f9;
+  opacity: 0.7;
+  animation: signal-rise 1.3s ease-in-out infinite;
+}
+
+.telemetry-strip span:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.telemetry-strip span:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+.telemetry-strip span:nth-child(4) {
+  animation-delay: 0.36s;
+}
+
+.telemetry-strip span:nth-child(5) {
+  animation-delay: 0.48s;
 }
 
 .message-list {
@@ -231,6 +373,44 @@ input {
   opacity: 0.62;
 }
 
+@keyframes spin-clockwise {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spin-counter {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes pulse-ring {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: scale(0.98);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes signal-rise {
+  0%,
+  100% {
+    height: 10px;
+    opacity: 0.42;
+  }
+
+  50% {
+    height: 32px;
+    opacity: 1;
+  }
+}
+
 @media (max-width: 760px) {
   .app-shell {
     grid-template-columns: 1fr;
@@ -250,5 +430,22 @@ input {
   .chat-header {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .chat-panel {
+    grid-template-rows: auto 250px minmax(0, 1fr) auto;
+  }
+
+  .jarvis-stage {
+    min-height: 250px;
+  }
+
+  .jarvis-core {
+    width: min(230px, 78vw);
+  }
+
+  .core-center {
+    width: 102px;
+    height: 102px;
   }
 }

@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { Send, Settings, Terminal } from "lucide-react";
+import { Cpu, Send, Settings, Terminal } from "lucide-react";
 import "./styles.css";
 
 const API_URL = "http://127.0.0.1:8000/chat";
@@ -113,6 +113,27 @@ function App() {
           </div>
           <div className="model-pill">Qwen via Ollama</div>
         </header>
+
+        <section className="jarvis-stage" aria-label="Animated JARVIS interface">
+          <div className={`jarvis-core ${isSending ? "thinking" : ""}`}>
+            <div className="core-ring ring-outer" />
+            <div className="core-ring ring-middle" />
+            <div className="core-ring ring-inner" />
+            <div className="core-scanner" />
+            <div className="core-center">
+              <Cpu size={32} />
+              <strong>J.A.R.V.I.S</strong>
+            </div>
+          </div>
+
+          <div className="telemetry-strip" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+          </div>
+        </section>
 
         <div className="message-list">
           {messages.map((message, index) => (
