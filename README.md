@@ -62,7 +62,8 @@ JARVIS uses `backend/memory/memory.json` for local user memory. The first seeded
 ```json
 {
   "user_name": "Atharva",
-  "address_user_as": "Sir"
+  "address_user_as": "Sir",
+  "home_location": "Garner, North Carolina"
 }
 ```
 
