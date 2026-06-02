@@ -192,6 +192,16 @@ J.A.R.V.I.S stores local memory in:
 backend/memory/memory.json
 ```
 
+J.A.R.V.I.S can also save new facts when the user clearly asks it to remember something. Examples:
+
+```text
+Remember that I like concise answers.
+Remember that my favorite programming language is Python.
+Call me Boss.
+My timezone is America/Chicago.
+I live in Garner, North Carolina.
+```
+
 The seeded memory currently includes:
 
 ```json

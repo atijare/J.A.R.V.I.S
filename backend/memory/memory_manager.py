@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 
@@ -24,6 +25,54 @@ class MemoryManager:
         self.memory.setdefault("facts", {})[key] = value
         self.save()
 
+    def extract_memory_request(self, message):
+        normalized_message = self._normalize_message(message)
+        memory_patterns = (
+            (r"^call me (?P<value>.+)$", "address_user_as", "preferred address"),
+            (r"^my name is (?P<value>.+)$", "user_name", "name"),
+            (r"^i live in (?P<value>.+)$", "home_location", "home location"),
+            (r"^my timezone is (?P<value>.+)$", "timezone", "timezone"),
+            (r"^remember my timezone is (?P<value>.+)$", "timezone", "timezone"),
+            (r"^remember my name is (?P<value>.+)$", "user_name", "name"),
+            (r"^remember that my name is (?P<value>.+)$", "user_name", "name"),
+            (r"^remember that i live in (?P<value>.+)$", "home_location", "home location"),
+            (r"^remember that i like (?P<value>.+)$", "likes", "thing you like"),
+            (r"^remember that i prefer (?P<value>.+)$", "preference", "preference"),
+            (r"^remember that my favorite (?P<key>.+?) is (?P<value>.+)$", None, None),
+            (r"^my favorite (?P<key>.+?) is (?P<value>.+)$", None, None),
+            (r"^remember my (?P<key>.+?) is (?P<value>.+)$", None, None),
+            (r"^remember that (?P<key>.+?) is (?P<value>.+)$", None, None),
+        )
+
+        for pattern, key, label in memory_patterns:
+            match = re.match(pattern, normalized_message, re.IGNORECASE)
+
+            if not match:
+                continue
+
+            if key is None:
+                raw_key = match.group("key")
+
+                if "favorite" in pattern:
+                    key = f"favorite_{self._slugify(raw_key)}"
+                    label = f"favorite {raw_key}"
+                else:
+                    key = self._slugify(raw_key)
+                    label = raw_key
+
+            value = self._clean_value(match.group("value"))
+
+            if not key or not value:
+                return None
+
+            return {
+                "key": key,
+                "label": label,
+                "value": value,
+            }
+
+        return None
+
     def recall(self, key, default=None):
         return self.memory.get("facts", {}).get(key, default)
 
@@ -41,3 +90,13 @@ class MemoryManager:
             memory_lines.append(f"- {key}: {value}")
 
         return "\n".join(memory_lines)
+
+    def _normalize_message(self, message):
+        return " ".join(message.strip().rstrip(".!?").split())
+
+    def _clean_value(self, value):
+        return value.strip().strip("\"'")
+
+    def _slugify(self, text):
+        normalized_text = re.sub(r"[^a-z0-9]+", "_", text.strip().lower())
+        return normalized_text.strip("_")

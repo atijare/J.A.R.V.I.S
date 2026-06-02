@@ -41,6 +41,19 @@ class JarvisAgent:
 
     def chat(self, message):
         try:
+            memory_request = self.memory.extract_memory_request(message)
+
+            if memory_request:
+                self.memory.remember(memory_request["key"], memory_request["value"])
+
+                if memory_request["key"] == "timezone":
+                    self.date_time_tool.timezone = memory_request["value"]
+
+                return self._format_direct_response(
+                    "I’ll remember that "
+                    f"your {memory_request['label']} is {memory_request['value']}."
+                )
+
             system_prompt = self._build_system_prompt()
 
             if self._is_datetime_request(message):
@@ -109,7 +122,10 @@ class JarvisAgent:
         if not address_user_as:
             return response
 
-        return f"{address_user_as}, {response[0].lower()}{response[1:]}"
+        if response.startswith("It "):
+            response = f"it {response[3:]}"
+
+        return f"{address_user_as}, {response}"
 
     def _is_datetime_request(self, message):
         normalized_message = message.lower()
