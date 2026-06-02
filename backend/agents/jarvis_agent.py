@@ -103,4 +103,7 @@ class JarvisAgent:
         if response.startswith("It "):
             response = f"it {response[3:]}"
 
+        if response.startswith("Here "):
+            response = f"here {response[5:]}"
+
         return f"{address_user_as}, {response}"

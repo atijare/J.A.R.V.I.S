@@ -211,6 +211,15 @@ My timezone is America/Chicago.
 I live in Garner, North Carolina.
 ```
 
+It can also list or delete stored memory:
+
+```text
+What do you remember about me?
+Forget my favorite programming language.
+Forget my timezone.
+Forget everything about me.
+```
+
 The seeded memory currently includes:
 
 ```json

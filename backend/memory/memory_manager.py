@@ -25,6 +25,63 @@ class MemoryManager:
         self.memory.setdefault("facts", {})[key] = value
         self.save()
 
+    def list_facts(self):
+        return dict(self.memory.get("facts", {}))
+
+    def forget(self, key):
+        facts = self.memory.setdefault("facts", {})
+
+        if key not in facts:
+            return None
+
+        value = facts.pop(key)
+        self.save()
+
+        return value
+
+    def forget_all(self):
+        forgotten_count = len(self.memory.get("facts", {}))
+        self.memory["facts"] = {}
+        self.save()
+
+        return forgotten_count
+
+    def find_key(self, label):
+        facts = self.memory.get("facts", {})
+        normalized_label = self._slugify(label)
+        aliases = {
+            "name": "user_name",
+            "my_name": "user_name",
+            "what_you_call_me": "address_user_as",
+            "call_me": "address_user_as",
+            "preferred_address": "address_user_as",
+            "address": "address_user_as",
+            "where_i_live": "home_location",
+            "location": "home_location",
+            "home": "home_location",
+            "home_location": "home_location",
+            "time_zone": "timezone",
+            "timezone": "timezone",
+        }
+        candidate_keys = [
+            normalized_label,
+            aliases.get(normalized_label),
+            f"favorite_{normalized_label}",
+        ]
+
+        if normalized_label.startswith("my_"):
+            candidate_keys.append(normalized_label.removeprefix("my_"))
+
+        for key in candidate_keys:
+            if key in facts:
+                return key
+
+        for key in facts:
+            if normalized_label == self._slugify(key):
+                return key
+
+        return None
+
     def extract_memory_request(self, message):
         normalized_message = self._normalize_message(message)
         memory_patterns = (
