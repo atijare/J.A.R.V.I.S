@@ -1,6 +1,14 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { Send, Settings, Terminal } from "lucide-react";
+import {
+  BrainCircuit,
+  Cpu,
+  Database,
+  RadioTower,
+  Send,
+  Settings,
+  Terminal,
+} from "lucide-react";
 import "./styles.css";
 
 const API_URL = "http://127.0.0.1:8000/chat";
@@ -46,10 +54,24 @@ const HOLOGRAM_LINKS = [
   [281, 88, 338, 188],
 ];
 
+const SYSTEM_STATUS = [
+  ["Model", "Qwen local"],
+  ["Memory", "Active"],
+  ["Tools", "Registry"],
+];
+
 function App() {
   const [messages, setMessages] = React.useState(INITIAL_MESSAGES);
   const [input, setInput] = React.useState("");
   const [isSending, setIsSending] = React.useState(false);
+  const messageListRef = React.useRef(null);
+
+  React.useEffect(() => {
+    messageListRef.current?.scrollTo({
+      top: messageListRef.current.scrollHeight,
+      behavior: "smooth",
+    });
+  }, [messages, isSending]);
 
   async function sendMessage(event) {
     event.preventDefault();
@@ -130,6 +152,24 @@ function App() {
           </button>
         </nav>
 
+        <div className="sidebar-section">
+          <p className="section-label">Neural Systems</p>
+          <div className="system-list">
+            <div className="system-row">
+              <BrainCircuit size={16} />
+              <span>Reasoning Core</span>
+            </div>
+            <div className="system-row">
+              <Database size={16} />
+              <span>Local Memory</span>
+            </div>
+            <div className="system-row">
+              <RadioTower size={16} />
+              <span>Tool Router</span>
+            </div>
+          </div>
+        </div>
+
         <div className="status-panel">
           <span className="status-dot" />
           <div>
@@ -141,6 +181,19 @@ function App() {
 
       <section className="workspace" aria-label="JARVIS workspace">
         <section className="jarvis-stage" aria-label="Animated JARVIS interface">
+          <div className="stage-copy">
+            <p className="eyebrow">Neural Interface</p>
+            <h2>J.A.R.V.I.S Core</h2>
+            <div className="core-status-grid">
+              {SYSTEM_STATUS.map(([label, value]) => (
+                <div className="core-status" key={label}>
+                  <span>{label}</span>
+                  <strong>{value}</strong>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className={`hologram-display ${isSending ? "thinking" : ""}`}>
             <svg
               aria-hidden="true"
@@ -250,6 +303,17 @@ function App() {
               <span>{isSending ? "Cognitive wavefront" : "Holographic standby"}</span>
             </div>
           </div>
+
+          <div className="telemetry-panel" aria-label="System telemetry">
+            <div>
+              <Cpu size={16} />
+              <span>Tool registry online</span>
+            </div>
+            <div>
+              <RadioTower size={16} />
+              <span>Backend 127.0.0.1:8000</span>
+            </div>
+          </div>
         </section>
       </section>
 
@@ -262,7 +326,7 @@ function App() {
           <div className="model-pill">Qwen via Ollama</div>
         </header>
 
-        <div className="message-list">
+        <div className="message-list" ref={messageListRef}>
           {messages.map((message, index) => (
             <article
               className={`message ${message.role}`}
