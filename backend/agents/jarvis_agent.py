@@ -4,6 +4,7 @@ try:
     from backend.config import OLLAMA_BASE_URL, OLLAMA_MODEL
     from backend.memory.memory_manager import MemoryManager
     from backend.models.ollama_client import OllamaClient
+    from backend.tools.date_time import DateTimeTool
     from backend.tools.weather import WeatherTool
 except ModuleNotFoundError as exc:
     if exc.name != "backend":
@@ -11,6 +12,7 @@ except ModuleNotFoundError as exc:
     from config import OLLAMA_BASE_URL, OLLAMA_MODEL
     from memory.memory_manager import MemoryManager
     from models.ollama_client import OllamaClient
+    from tools.date_time import DateTimeTool
     from tools.weather import WeatherTool
 
 
@@ -27,6 +29,7 @@ class JarvisAgent:
     def __init__(self, name):
         self.name = name
         self.memory = MemoryManager()
+        self.date_time_tool = DateTimeTool()
         self.weather_tool = WeatherTool()
         self.llm = OllamaClient(
             base_url=OLLAMA_BASE_URL,
@@ -38,11 +41,12 @@ class JarvisAgent:
 
     def chat(self, message):
         try:
-            memory_context = self.memory.build_context()
-            system_prompt = SYSTEM_PROMPT
+            system_prompt = self._build_system_prompt()
 
-            if memory_context:
-                system_prompt = f"{SYSTEM_PROMPT}\n\n{memory_context}"
+            if self._is_datetime_request(message):
+                return self._format_direct_response(
+                    self.date_time_tool.get_current_datetime().to_user_response()
+                )
 
             if self._is_weather_request(message):
                 weather_result = self.weather_tool.get_weather(
@@ -86,6 +90,42 @@ class JarvisAgent:
                 "Jarvis error: Ollama took too long to respond. "
                 "Try a smaller model or give it another moment."
             )
+
+    def _build_system_prompt(self):
+        context_parts = [
+            SYSTEM_PROMPT,
+            self.date_time_tool.get_current_datetime().to_prompt_context(),
+        ]
+        memory_context = self.memory.build_context()
+
+        if memory_context:
+            context_parts.append(memory_context)
+
+        return "\n\n".join(context_parts)
+
+    def _format_direct_response(self, response):
+        address_user_as = self.memory.recall("address_user_as")
+
+        if not address_user_as:
+            return response
+
+        return f"{address_user_as}, {response[0].lower()}{response[1:]}"
+
+    def _is_datetime_request(self, message):
+        normalized_message = message.lower()
+        datetime_keywords = (
+            "what time",
+            "current time",
+            "time is it",
+            "what date",
+            "current date",
+            "what day",
+            "today's date",
+            "todays date",
+            "day is it",
+        )
+
+        return any(keyword in normalized_message for keyword in datetime_keywords)
 
     def _is_weather_request(self, message):
         normalized_message = message.lower()

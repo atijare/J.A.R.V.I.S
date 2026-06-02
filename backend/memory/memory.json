@@ -2,6 +2,7 @@
   "facts": {
     "user_name": "Atharva",
     "address_user_as": "Sir",
-    "home_location": "Garner, North Carolina"
+    "home_location": "Garner, North Carolina",
+    "timezone": "America/New_York"
   }
 }

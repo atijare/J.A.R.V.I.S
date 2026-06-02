@@ -9,7 +9,8 @@ J.A.R.V.I.S is a local AI assistant project with a FastAPI backend and a React/V
 - React frontend with a J.A.R.V.I.S-style assistant console
 - Local memory stored in `backend/memory/memory.json`
 - Weather tool using Open-Meteo current conditions
-- Configurable model, Ollama URL, and weather API URL through `.env`
+- Date, time, and timezone awareness for user-local responses
+- Configurable model, Ollama URL, weather API URL, and user timezone through `.env`
 
 ## Tech Stack
 
@@ -37,8 +38,10 @@ J.A.R.V.I.S is a local AI assistant project with a FastAPI backend and a React/V
 |   +-- models/
 |   |   +-- ollama_client.py
 |   +-- tools/
+|   |   +-- date_time.py
 |   |   +-- weather.py
 |   +-- voice/
+|   +-- .env.example
 |   +-- config.py
 |   +-- main.py
 |   +-- requirements.txt
@@ -106,9 +109,16 @@ Create a file named `.env` inside `backend/` if you want to override the default
 OLLAMA_BASE_URL=http://127.0.0.1:11434
 OLLAMA_MODEL=qwen2.5:7b
 WEATHER_API_URL=https://api.open-meteo.com/v1/forecast
+USER_TIMEZONE=America/New_York
 ```
 
 The app will use these defaults if the `.env` file is missing.
+
+You can copy the example file:
+
+```powershell
+copy backend\.env.example backend\.env
+```
 
 ## Run The App
 
@@ -189,10 +199,21 @@ The seeded memory currently includes:
   "facts": {
     "user_name": "Atharva",
     "address_user_as": "Sir",
-    "home_location": "Garner, North Carolina"
+    "home_location": "Garner, North Carolina",
+    "timezone": "America/New_York"
   }
 }
 ```
+
+## Date And Time
+
+Date and time support lives in:
+
+```text
+backend/tools/date_time.py
+```
+
+J.A.R.V.I.S includes the current local date, day, time, and timezone in its system prompt. Direct questions like "what time is it?" or "what day is it?" are answered from the backend without needing the model to guess.
 
 ## Weather Tool
 
@@ -231,6 +252,7 @@ npm run preview
 
 - Ollama must be installed and running for chat responses to work.
 - The default model is `qwen2.5:7b`.
+- The default user timezone is `America/New_York`.
 - The frontend expects the backend to be running on `http://127.0.0.1:8000`.
 - Frontend dependencies are installed with `npm install` inside `frontend/`.
 - Python dependencies are installed with `pip install -r requirements.txt` from the project root.
