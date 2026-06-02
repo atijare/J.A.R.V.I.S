@@ -39,6 +39,7 @@ J.A.R.V.I.S is a local AI assistant project with a FastAPI backend and a React/V
 |   |   +-- ollama_client.py
 |   +-- tools/
 |   |   +-- date_time.py
+|   |   +-- registry.py
 |   |   +-- weather.py
 |   +-- voice/
 |   +-- .env.example
@@ -234,6 +235,22 @@ backend/tools/weather.py
 ```
 
 The tool uses Open-Meteo to fetch current conditions such as temperature, rain, humidity, cloud cover, pressure, wind speed, wind direction, and wind gusts.
+
+## Tool Registry
+
+Tool routing lives in:
+
+```text
+backend/tools/registry.py
+```
+
+The registry decides whether a user message should be handled by a tool before it goes to the model. It currently supports:
+
+- `memory`: saves clear memory requests and answers directly
+- `date_time`: answers date, day, and time questions directly
+- `weather`: fetches live weather context, then passes that context to Ollama for a natural response
+
+If no tool matches the message, J.A.R.V.I.S sends the message to Ollama normally.
 
 ## Useful Commands
 
