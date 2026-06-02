@@ -5,11 +5,13 @@ from pydantic import BaseModel
 try:
     from backend.agents.jarvis_agent import JarvisAgent
     from backend.config import APP_NAME
+    from backend.health import build_health_report
 except ModuleNotFoundError as exc:
     if exc.name != "backend":
         raise
     from agents.jarvis_agent import JarvisAgent
     from config import APP_NAME
+    from health import build_health_report
 
 app = FastAPI(title=APP_NAME)
 app.add_middleware(
@@ -31,6 +33,11 @@ def root():
     return {
         "message": agent.greet()
     }
+
+
+@app.get("/health")
+def health():
+    return build_health_report(memory=agent.memory)
 
 
 class ChatRequest(BaseModel):

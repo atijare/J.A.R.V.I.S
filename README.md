@@ -162,6 +162,14 @@ Health/root endpoint:
 GET /
 ```
 
+System health endpoint:
+
+```http
+GET /health
+```
+
+The health endpoint reports backend status, Ollama reachability, configured model availability, memory availability, registered tools, timezone, and weather configuration. It is intended for debugging and diagnostics, not for display in the frontend yet.
+
 Chat endpoint:
 
 ```http
