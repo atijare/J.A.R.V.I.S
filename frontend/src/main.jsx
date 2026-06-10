@@ -4,14 +4,21 @@ import {
   BrainCircuit,
   Cpu,
   Database,
+  Mic,
+  MicOff,
   RadioTower,
   Send,
   Settings,
   Terminal,
+  Volume2,
 } from "lucide-react";
 import "./styles.css";
 
 const API_URL = "http://127.0.0.1:8000/chat";
+const SpeechRecognition =
+  typeof window === "undefined"
+    ? null
+    : window.SpeechRecognition || window.webkitSpeechRecognition || null;
 
 const INITIAL_MESSAGES = [
   {
@@ -64,7 +71,13 @@ function App() {
   const [messages, setMessages] = React.useState(INITIAL_MESSAGES);
   const [input, setInput] = React.useState("");
   const [isSending, setIsSending] = React.useState(false);
+  const [isListening, setIsListening] = React.useState(false);
+  const [voiceNotice, setVoiceNotice] = React.useState("");
   const messageListRef = React.useRef(null);
+  const recognitionRef = React.useRef(null);
+  const shouldSpeakNextResponseRef = React.useRef(false);
+  const isVoiceSupported =
+    Boolean(SpeechRecognition) && "speechSynthesis" in window;
 
   React.useEffect(() => {
     messageListRef.current?.scrollTo({
@@ -73,14 +86,70 @@ function App() {
     });
   }, [messages, isSending]);
 
-  async function sendMessage(event) {
-    event.preventDefault();
+  React.useEffect(() => {
+    if (!SpeechRecognition) {
+      return undefined;
+    }
 
-    const message = input.trim();
+    const recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.lang = "en-US";
+
+    recognition.onstart = () => {
+      setIsListening(true);
+      setVoiceNotice("Listening...");
+    };
+
+    recognition.onresult = (event) => {
+      let transcript = "";
+
+      for (let index = event.resultIndex; index < event.results.length; index += 1) {
+        transcript += event.results[index][0].transcript;
+      }
+
+      setInput(transcript.trim());
+
+      const latestResult = event.results[event.results.length - 1];
+      if (latestResult?.isFinal) {
+        const finalTranscript = transcript.trim();
+        setVoiceNotice(finalTranscript ? "Voice captured" : "");
+
+        if (finalTranscript) {
+          submitMessage(finalTranscript, { speakResponse: true });
+        }
+      }
+    };
+
+    recognition.onerror = (event) => {
+      setIsListening(false);
+      setVoiceNotice(
+        event.error === "not-allowed"
+          ? "Microphone permission is blocked"
+          : "Voice input stopped"
+      );
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+
+    recognitionRef.current = recognition;
+
+    return () => {
+      recognition.stop();
+      window.speechSynthesis?.cancel();
+    };
+  }, []);
+
+  async function submitMessage(messageText, options = {}) {
+    const message = messageText.trim();
 
     if (!message || isSending) {
       return;
     }
+
+    shouldSpeakNextResponseRef.current = Boolean(options.speakResponse);
 
     setMessages((currentMessages) => [
       ...currentMessages,
@@ -91,6 +160,7 @@ function App() {
     ]);
     setInput("");
     setIsSending(true);
+    setVoiceNotice(options.speakResponse ? "Processing voice command" : "");
 
     try {
       const response = await fetch(API_URL, {
@@ -108,26 +178,78 @@ function App() {
       }
 
       const data = await response.json();
+      const jarvisResponse = data.jarvis_response;
 
       setMessages((currentMessages) => [
         ...currentMessages,
         {
           role: "assistant",
-          content: data.jarvis_response,
+          content: jarvisResponse,
         },
       ]);
+
+      if (shouldSpeakNextResponseRef.current) {
+        speakResponse(jarvisResponse);
+      }
     } catch (error) {
+      const fallbackResponse =
+        "Sir, I could not reach the backend. Please make sure FastAPI is running on port 8000.";
+
       setMessages((currentMessages) => [
         ...currentMessages,
         {
           role: "assistant",
-          content:
-            "Sir, I could not reach the backend. Please make sure FastAPI is running on port 8000.",
+          content: fallbackResponse,
         },
       ]);
+
+      if (shouldSpeakNextResponseRef.current) {
+        speakResponse(fallbackResponse);
+      }
     } finally {
       setIsSending(false);
+      shouldSpeakNextResponseRef.current = false;
     }
+  }
+
+  function sendMessage(event) {
+    event.preventDefault();
+    submitMessage(input);
+  }
+
+  function toggleVoiceInput() {
+    if (!SpeechRecognition) {
+      setVoiceNotice("Voice input is not supported in this browser");
+      return;
+    }
+
+    if (isListening) {
+      recognitionRef.current?.stop();
+      return;
+    }
+
+    window.speechSynthesis?.cancel();
+    setVoiceNotice("Starting microphone");
+    recognitionRef.current?.start();
+  }
+
+  function speakResponse(response) {
+    if (!("speechSynthesis" in window)) {
+      setVoiceNotice("Voice playback is not supported in this browser");
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(response);
+    utterance.rate = 0.96;
+    utterance.pitch = 0.82;
+    utterance.volume = 1;
+    utterance.onstart = () => setVoiceNotice("Speaking response");
+    utterance.onend = () => setVoiceNotice("");
+    utterance.onerror = () => setVoiceNotice("Voice playback stopped");
+
+    window.speechSynthesis.speak(utterance);
   }
 
   return (
@@ -323,7 +445,13 @@ function App() {
             <p className="eyebrow">Assistant Console</p>
             <h2>Conversation</h2>
           </div>
-          <div className="model-pill">Qwen via Ollama</div>
+          <div className="chat-badges">
+            <div className="model-pill">Qwen via Ollama</div>
+            <div className={`voice-pill ${isVoiceSupported ? "ready" : "unsupported"}`}>
+              <Volume2 size={14} />
+              <span>{isVoiceSupported ? "Voice ready" : "Voice unavailable"}</span>
+            </div>
+          </div>
         </header>
 
         <div className="message-list" ref={messageListRef}>
@@ -351,12 +479,23 @@ function App() {
           <input
             aria-label="Message JARVIS"
             onChange={(event) => setInput(event.target.value)}
-            placeholder="Message J.A.R.V.I.S"
+            placeholder={isListening ? "Listening..." : "Message J.A.R.V.I.S"}
             value={input}
           />
+          <button
+            aria-label={isListening ? "Stop voice input" : "Start voice input"}
+            className={`voice-button ${isListening ? "listening" : ""}`}
+            disabled={isSending}
+            onClick={toggleVoiceInput}
+            title={isListening ? "Stop voice input" : "Start voice input"}
+            type="button"
+          >
+            {isListening ? <MicOff size={18} /> : <Mic size={18} />}
+          </button>
           <button aria-label="Send message" disabled={isSending} type="submit">
             <Send size={18} />
           </button>
+          {voiceNotice ? <p className="voice-notice">{voiceNotice}</p> : null}
         </form>
       </section>
     </main>
