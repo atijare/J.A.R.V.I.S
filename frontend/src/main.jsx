@@ -4,6 +4,8 @@ import {
   BrainCircuit,
   Cpu,
   Database,
+  Folder,
+  FolderPlus,
   Mic,
   MicOff,
   MessageSquare,
@@ -72,6 +74,8 @@ const SYSTEM_STATUS = [
 
 function App() {
   const [messages, setMessages] = React.useState(INITIAL_MESSAGES);
+  const [projects, setProjects] = React.useState([]);
+  const [projectId, setProjectId] = React.useState(null);
   const [conversations, setConversations] = React.useState([]);
   const [conversationId, setConversationId] = React.useState(null);
   const [isLoadingHistory, setIsLoadingHistory] = React.useState(true);
@@ -81,6 +85,7 @@ function App() {
   const [voiceNotice, setVoiceNotice] = React.useState("");
   const messageListRef = React.useRef(null);
   const recognitionRef = React.useRef(null);
+  const projectIdRef = React.useRef(null);
   const conversationIdRef = React.useRef(null);
   const isSendingRef = React.useRef(false);
   const shouldSpeakNextResponseRef = React.useRef(false);
@@ -162,6 +167,7 @@ function App() {
     }
 
     const requestConversationId = conversationIdRef.current;
+    const requestProjectId = projectIdRef.current;
     shouldSpeakNextResponseRef.current = Boolean(options.speakResponse);
     isSendingRef.current = true;
 
@@ -185,6 +191,7 @@ function App() {
         body: JSON.stringify({
           message,
           conversation_id: requestConversationId,
+          project_id: requestProjectId,
         }),
       });
 
@@ -196,7 +203,9 @@ function App() {
       const jarvisResponse = data.jarvis_response;
 
       conversationIdRef.current = data.conversation_id;
+      projectIdRef.current = data.project_id;
       setConversationId(data.conversation_id);
+      setProjectId(data.project_id);
 
       setMessages((currentMessages) => [
         ...currentMessages,
@@ -235,15 +244,20 @@ function App() {
 
   async function loadInitialConversation() {
     try {
-      const response = await fetch(`${API_BASE_URL}/conversations`);
+      const [conversationResponse, projectResponse] = await Promise.all([
+        fetch(`${API_BASE_URL}/conversations`),
+        fetch(`${API_BASE_URL}/projects`),
+      ]);
 
-      if (!response.ok) {
-        throw new Error(`Backend returned ${response.status}`);
+      if (!conversationResponse.ok || !projectResponse.ok) {
+        throw new Error("Backend could not load workspace history");
       }
 
-      const data = await response.json();
+      const data = await conversationResponse.json();
+      const projectData = await projectResponse.json();
       const availableConversations = data.conversations || [];
       setConversations(availableConversations);
+      setProjects(projectData.projects || []);
 
       if (availableConversations.length > 0) {
         await loadConversation(availableConversations[0].id);
@@ -257,14 +271,19 @@ function App() {
 
   async function refreshConversations() {
     try {
-      const response = await fetch(`${API_BASE_URL}/conversations`);
+      const [conversationResponse, projectResponse] = await Promise.all([
+        fetch(`${API_BASE_URL}/conversations`),
+        fetch(`${API_BASE_URL}/projects`),
+      ]);
 
-      if (!response.ok) {
+      if (!conversationResponse.ok || !projectResponse.ok) {
         return;
       }
 
-      const data = await response.json();
+      const data = await conversationResponse.json();
+      const projectData = await projectResponse.json();
       setConversations(data.conversations || []);
+      setProjects(projectData.projects || []);
     } catch (error) {
       // A failed refresh should not interrupt an otherwise successful chat.
     }
@@ -285,7 +304,9 @@ function App() {
       }
 
       const data = await response.json();
+      projectIdRef.current = data.project_id;
       conversationIdRef.current = data.id;
+      setProjectId(data.project_id);
       setConversationId(data.id);
       setMessages(data.messages.length > 0 ? data.messages : INITIAL_MESSAGES);
       setInput("");
@@ -306,6 +327,100 @@ function App() {
     setMessages(INITIAL_MESSAGES);
     setInput("");
     setVoiceNotice("");
+  }
+
+  function selectProject(id) {
+    if (isSendingRef.current) {
+      return;
+    }
+
+    projectIdRef.current = id;
+    conversationIdRef.current = null;
+    setProjectId(id);
+    setConversationId(null);
+
+    const latestConversation = conversations.find(
+      (conversation) => conversation.project_id === id
+    );
+
+    if (latestConversation) {
+      loadConversation(latestConversation.id);
+    } else {
+      setMessages(INITIAL_MESSAGES);
+      setInput("");
+    }
+  }
+
+  async function createProject() {
+    if (isSendingRef.current) {
+      return;
+    }
+
+    const name = window.prompt("Project name");
+
+    if (!name?.trim()) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/projects`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name: name.trim() }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Backend returned ${response.status}`);
+      }
+
+      const project = await response.json();
+      projectIdRef.current = project.id;
+      conversationIdRef.current = null;
+      setProjectId(project.id);
+      setConversationId(null);
+      setProjects((currentProjects) => [project, ...currentProjects]);
+      setMessages(INITIAL_MESSAGES);
+      setInput("");
+      setVoiceNotice("");
+    } catch (error) {
+      setVoiceNotice("Could not create that project");
+    }
+  }
+
+  async function deleteProject(event, id) {
+    event.stopPropagation();
+
+    if (
+      isSendingRef.current ||
+      !window.confirm("Delete this project and all of its conversations?")
+    ) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/projects/${id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error(`Backend returned ${response.status}`);
+      }
+
+      setProjects((currentProjects) =>
+        currentProjects.filter((project) => project.id !== id)
+      );
+      setConversations((currentConversations) =>
+        currentConversations.filter((conversation) => conversation.project_id !== id)
+      );
+
+      if (projectIdRef.current === id) {
+        selectProject(null);
+      }
+    } catch (error) {
+      setVoiceNotice("Could not delete that project");
+    }
   }
 
   async function deleteConversation(event, id) {
@@ -330,9 +445,13 @@ function App() {
       setConversations(remainingConversations);
 
       if (conversationIdRef.current === id) {
-        if (remainingConversations.length > 0) {
+        const nextConversation = remainingConversations.find(
+          (conversation) => conversation.project_id === projectIdRef.current
+        );
+
+        if (nextConversation) {
           conversationIdRef.current = null;
-          await loadConversation(remainingConversations[0].id);
+          await loadConversation(nextConversation.id);
         } else {
           startNewConversation();
         }
@@ -382,6 +501,11 @@ function App() {
     window.speechSynthesis.speak(utterance);
   }
 
+  const visibleConversations = conversations.filter(
+    (conversation) => conversation.project_id === projectId
+  );
+  const activeProject = projects.find((project) => project.id === projectId);
+
   return (
     <main className="app-shell">
       <aside className="sidebar">
@@ -405,10 +529,66 @@ function App() {
           </button>
         </nav>
 
+        <div className="project-section">
+          <div className="section-heading">
+            <p className="section-label">Projects</p>
+            <button
+              aria-label="Create project"
+              className="create-project"
+              onClick={createProject}
+              title="Create project"
+              type="button"
+            >
+              <FolderPlus size={16} />
+            </button>
+          </div>
+          <div className="project-list">
+            <button
+              className={`general-project ${projectId === null ? "active" : ""}`}
+              disabled={isSending}
+              onClick={() => selectProject(null)}
+              type="button"
+            >
+              <Folder size={15} />
+              <span>General</span>
+            </button>
+            {projects.map((project) => (
+              <div
+                className={`project-item ${project.id === projectId ? "active" : ""}`}
+                key={project.id}
+              >
+                <button
+                  className="project-open"
+                  disabled={isSending}
+                  onClick={() => selectProject(project.id)}
+                  title={project.name}
+                  type="button"
+                >
+                  <Folder size={15} />
+                  <span>{project.name}</span>
+                  <small>{project.conversation_count ?? 0}</small>
+                </button>
+                <button
+                  aria-label="Delete project"
+                  className="delete-project"
+                  disabled={isSending}
+                  onClick={(event) => deleteProject(event, project.id)}
+                  title="Delete project"
+                  type="button"
+                >
+                  <Trash2 size={13} />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <div className="conversation-section">
-          <p className="section-label">Conversations</p>
+          <p className="section-label">
+            {activeProject ? `${activeProject.name} chats` : "General chats"}
+          </p>
           <div className="conversation-list">
-            {conversations.map((conversation) => (
+            {visibleConversations.map((conversation) => (
               <div
                 className={`conversation-item ${conversation.id === conversationId ? "active" : ""}`}
                 key={conversation.id}
@@ -435,7 +615,7 @@ function App() {
                 </button>
               </div>
             ))}
-            {!isLoadingHistory && conversations.length === 0 ? (
+            {!isLoadingHistory && visibleConversations.length === 0 ? (
               <p className="empty-conversations">Your chats will appear here.</p>
             ) : null}
           </div>
@@ -610,7 +790,7 @@ function App() {
         <header className="chat-header">
           <div>
             <p className="eyebrow">Assistant Console</p>
-            <h2>Conversation</h2>
+            <h2>{activeProject?.name || "Conversation"}</h2>
           </div>
           <div className="chat-badges">
             <div className="model-pill">Qwen via Ollama</div>

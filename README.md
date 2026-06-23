@@ -8,6 +8,7 @@ J.A.R.V.I.S is a local AI assistant project with a FastAPI backend and a React/V
 - FastAPI backend with a `/chat` endpoint
 - React frontend with a J.A.R.V.I.S-style assistant console
 - Persistent conversation history with separate, reopenable chat threads
+- Projects that group chats and share relevant context between their threads
 - Local memory stored in `backend/memory/memory.json`
 - Weather tool using Open-Meteo current conditions
 - Date, time, and timezone awareness for user-local responses
@@ -114,6 +115,7 @@ WEATHER_API_URL=https://api.open-meteo.com/v1/forecast
 USER_TIMEZONE=America/New_York
 CONVERSATION_DB_PATH=data/jarvis.db
 HISTORY_MAX_MESSAGES=20
+PROJECT_CONTEXT_MAX_MESSAGES=30
 ```
 
 The app will use these defaults if the `.env` file is missing.
@@ -210,6 +212,19 @@ GET    /conversations
 GET    /conversations/{conversation_id}
 DELETE /conversations/{conversation_id}
 ```
+
+Project endpoints:
+
+```http
+POST   /projects
+GET    /projects
+GET    /projects/{project_id}
+DELETE /projects/{project_id}
+```
+
+Chats created inside the same project share recent context. This allows a new
+project chat to use relevant details established in another project chat while
+keeping General chats and other projects isolated.
 
 Conversation threads are stored locally in `backend/data/jarvis.db`. The frontend
 can create a new chat, reopen previous chats, and delete chats from the sidebar.

@@ -36,9 +36,9 @@ class JarvisAgent:
     def greet(self):
         return f"{self.name} backend MVP online."
 
-    def chat(self, message, history=None):
+    def chat(self, message, history=None, project_context=None):
         try:
-            system_prompt = self._build_system_prompt()
+            system_prompt = self._build_system_prompt(project_context=project_context)
             tool_result = self.tool_registry.resolve(message)
 
             if tool_result and tool_result.should_answer_directly:
@@ -84,7 +84,7 @@ class JarvisAgent:
                 "Try a smaller model or give it another moment."
             )
 
-    def _build_system_prompt(self):
+    def _build_system_prompt(self, project_context=None):
         context_parts = [
             SYSTEM_PROMPT,
             self.tool_registry.get_background_context(),
@@ -93,6 +93,9 @@ class JarvisAgent:
 
         if memory_context:
             context_parts.append(memory_context)
+
+        if project_context:
+            context_parts.append(project_context)
 
         return "\n\n".join(context_parts)
 

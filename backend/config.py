@@ -21,3 +21,4 @@ CONVERSATION_DB_PATH = (
     else BASE_DIR / _conversation_db_path
 )
 HISTORY_MAX_MESSAGES = int(os.getenv("HISTORY_MAX_MESSAGES", "20"))
+PROJECT_CONTEXT_MAX_MESSAGES = int(os.getenv("PROJECT_CONTEXT_MAX_MESSAGES", "30"))
