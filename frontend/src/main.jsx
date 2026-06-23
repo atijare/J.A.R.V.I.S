@@ -6,15 +6,18 @@ import {
   Database,
   Mic,
   MicOff,
+  MessageSquare,
+  Plus,
   RadioTower,
   Send,
   Settings,
   Terminal,
+  Trash2,
   Volume2,
 } from "lucide-react";
 import "./styles.css";
 
-const API_URL = "http://127.0.0.1:8000/chat";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 const SpeechRecognition =
   typeof window === "undefined"
     ? null
@@ -69,12 +72,17 @@ const SYSTEM_STATUS = [
 
 function App() {
   const [messages, setMessages] = React.useState(INITIAL_MESSAGES);
+  const [conversations, setConversations] = React.useState([]);
+  const [conversationId, setConversationId] = React.useState(null);
+  const [isLoadingHistory, setIsLoadingHistory] = React.useState(true);
   const [input, setInput] = React.useState("");
   const [isSending, setIsSending] = React.useState(false);
   const [isListening, setIsListening] = React.useState(false);
   const [voiceNotice, setVoiceNotice] = React.useState("");
   const messageListRef = React.useRef(null);
   const recognitionRef = React.useRef(null);
+  const conversationIdRef = React.useRef(null);
+  const isSendingRef = React.useRef(false);
   const shouldSpeakNextResponseRef = React.useRef(false);
   const isVoiceSupported =
     Boolean(SpeechRecognition) && "speechSynthesis" in window;
@@ -85,6 +93,10 @@ function App() {
       behavior: "smooth",
     });
   }, [messages, isSending]);
+
+  React.useEffect(() => {
+    loadInitialConversation();
+  }, []);
 
   React.useEffect(() => {
     if (!SpeechRecognition) {
@@ -145,11 +157,13 @@ function App() {
   async function submitMessage(messageText, options = {}) {
     const message = messageText.trim();
 
-    if (!message || isSending) {
+    if (!message || isSendingRef.current) {
       return;
     }
 
+    const requestConversationId = conversationIdRef.current;
     shouldSpeakNextResponseRef.current = Boolean(options.speakResponse);
+    isSendingRef.current = true;
 
     setMessages((currentMessages) => [
       ...currentMessages,
@@ -163,13 +177,14 @@ function App() {
     setVoiceNotice(options.speakResponse ? "Processing voice command" : "");
 
     try {
-      const response = await fetch(API_URL, {
+      const response = await fetch(`${API_BASE_URL}/chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
           message,
+          conversation_id: requestConversationId,
         }),
       });
 
@@ -179,6 +194,9 @@ function App() {
 
       const data = await response.json();
       const jarvisResponse = data.jarvis_response;
+
+      conversationIdRef.current = data.conversation_id;
+      setConversationId(data.conversation_id);
 
       setMessages((currentMessages) => [
         ...currentMessages,
@@ -191,6 +209,8 @@ function App() {
       if (shouldSpeakNextResponseRef.current) {
         speakResponse(jarvisResponse);
       }
+
+      await refreshConversations();
     } catch (error) {
       const fallbackResponse =
         "Sir, I could not reach the backend. Please make sure FastAPI is running on port 8000.";
@@ -207,8 +227,118 @@ function App() {
         speakResponse(fallbackResponse);
       }
     } finally {
+      isSendingRef.current = false;
       setIsSending(false);
       shouldSpeakNextResponseRef.current = false;
+    }
+  }
+
+  async function loadInitialConversation() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/conversations`);
+
+      if (!response.ok) {
+        throw new Error(`Backend returned ${response.status}`);
+      }
+
+      const data = await response.json();
+      const availableConversations = data.conversations || [];
+      setConversations(availableConversations);
+
+      if (availableConversations.length > 0) {
+        await loadConversation(availableConversations[0].id);
+      }
+    } catch (error) {
+      setVoiceNotice("Conversation history is unavailable");
+    } finally {
+      setIsLoadingHistory(false);
+    }
+  }
+
+  async function refreshConversations() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/conversations`);
+
+      if (!response.ok) {
+        return;
+      }
+
+      const data = await response.json();
+      setConversations(data.conversations || []);
+    } catch (error) {
+      // A failed refresh should not interrupt an otherwise successful chat.
+    }
+  }
+
+  async function loadConversation(id) {
+    if (isSendingRef.current || id === conversationIdRef.current) {
+      return;
+    }
+
+    setIsLoadingHistory(true);
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/conversations/${id}`);
+
+      if (!response.ok) {
+        throw new Error(`Backend returned ${response.status}`);
+      }
+
+      const data = await response.json();
+      conversationIdRef.current = data.id;
+      setConversationId(data.id);
+      setMessages(data.messages.length > 0 ? data.messages : INITIAL_MESSAGES);
+      setInput("");
+    } catch (error) {
+      setVoiceNotice("Could not open that conversation");
+    } finally {
+      setIsLoadingHistory(false);
+    }
+  }
+
+  function startNewConversation() {
+    if (isSendingRef.current) {
+      return;
+    }
+
+    conversationIdRef.current = null;
+    setConversationId(null);
+    setMessages(INITIAL_MESSAGES);
+    setInput("");
+    setVoiceNotice("");
+  }
+
+  async function deleteConversation(event, id) {
+    event.stopPropagation();
+
+    if (isSendingRef.current || !window.confirm("Delete this conversation?")) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/conversations/${id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error(`Backend returned ${response.status}`);
+      }
+
+      const remainingConversations = conversations.filter(
+        (conversation) => conversation.id !== id
+      );
+      setConversations(remainingConversations);
+
+      if (conversationIdRef.current === id) {
+        if (remainingConversations.length > 0) {
+          conversationIdRef.current = null;
+          await loadConversation(remainingConversations[0].id);
+        } else {
+          startNewConversation();
+        }
+      }
+    } catch (error) {
+      setVoiceNotice("Could not delete that conversation");
     }
   }
 
@@ -264,9 +394,10 @@ function App() {
         </div>
 
         <nav className="nav-list" aria-label="Application views">
-          <button className="nav-item active" type="button" title="Chat">
+          <button className="nav-item active" onClick={startNewConversation} type="button" title="New chat">
             <Terminal size={18} />
-            <span>Chat</span>
+            <span>New chat</span>
+            <Plus className="nav-action-icon" size={16} />
           </button>
           <button className="nav-item" type="button" title="Settings">
             <Settings size={18} />
@@ -274,7 +405,43 @@ function App() {
           </button>
         </nav>
 
-        <div className="sidebar-section">
+        <div className="conversation-section">
+          <p className="section-label">Conversations</p>
+          <div className="conversation-list">
+            {conversations.map((conversation) => (
+              <div
+                className={`conversation-item ${conversation.id === conversationId ? "active" : ""}`}
+                key={conversation.id}
+              >
+                <button
+                  className="conversation-open"
+                  disabled={isSending}
+                  onClick={() => loadConversation(conversation.id)}
+                  title={conversation.title}
+                  type="button"
+                >
+                  <MessageSquare size={15} />
+                  <span>{conversation.title}</span>
+                </button>
+                <button
+                  aria-label="Delete conversation"
+                  className="delete-conversation"
+                  disabled={isSending}
+                  onClick={(event) => deleteConversation(event, conversation.id)}
+                  title="Delete conversation"
+                  type="button"
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
+            ))}
+            {!isLoadingHistory && conversations.length === 0 ? (
+              <p className="empty-conversations">Your chats will appear here.</p>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="sidebar-section neural-systems">
           <p className="section-label">Neural Systems</p>
           <div className="system-list">
             <div className="system-row">
@@ -455,7 +622,14 @@ function App() {
         </header>
 
         <div className="message-list" ref={messageListRef}>
-          {messages.map((message, index) => (
+          {isLoadingHistory ? (
+            <article className="message assistant pending">
+              <div className="message-author">J.A.R.V.I.S</div>
+              <p>Loading conversation...</p>
+            </article>
+          ) : null}
+
+          {!isLoadingHistory ? messages.map((message, index) => (
             <article
               className={`message ${message.role}`}
               key={`${message.role}-${index}`}
@@ -465,7 +639,7 @@ function App() {
               </div>
               <p>{message.content}</p>
             </article>
-          ))}
+          )) : null}
 
           {isSending ? (
             <article className="message assistant pending">

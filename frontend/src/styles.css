@@ -127,6 +127,101 @@ input {
   background: rgba(14, 165, 233, 0.11);
 }
 
+.nav-action-icon {
+  margin-left: auto;
+}
+
+.conversation-section {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+}
+
+.conversation-list {
+  display: grid;
+  gap: 6px;
+  max-height: 210px;
+  overflow-y: auto;
+  scrollbar-color: rgba(34, 211, 238, 0.42) transparent;
+}
+
+.conversation-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.34);
+}
+
+.conversation-item:hover,
+.conversation-item.active {
+  border-color: rgba(34, 211, 238, 0.25);
+  background: rgba(14, 165, 233, 0.1);
+}
+
+.conversation-open,
+.delete-conversation {
+  border: 0;
+  color: #b9c8d8;
+  background: transparent;
+  cursor: pointer;
+}
+
+.conversation-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px 4px 9px 9px;
+  text-align: left;
+}
+
+.conversation-open span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversation-item.active .conversation-open {
+  color: #ecfeff;
+}
+
+.delete-conversation {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  opacity: 0;
+}
+
+.conversation-item:hover .delete-conversation,
+.conversation-item.active .delete-conversation,
+.delete-conversation:focus-visible {
+  opacity: 0.72;
+}
+
+.delete-conversation:hover {
+  color: #fca5a5;
+  opacity: 1;
+}
+
+.conversation-open:disabled,
+.delete-conversation:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.empty-conversations {
+  margin: 0;
+  padding: 4px 2px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.neural-systems {
+  flex-shrink: 0;
+}
+
 .sidebar-section {
   display: grid;
   gap: 10px;

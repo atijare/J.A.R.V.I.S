@@ -7,6 +7,7 @@ J.A.R.V.I.S is a local AI assistant project with a FastAPI backend and a React/V
 - Local chat assistant powered by Ollama
 - FastAPI backend with a `/chat` endpoint
 - React frontend with a J.A.R.V.I.S-style assistant console
+- Persistent conversation history with separate, reopenable chat threads
 - Local memory stored in `backend/memory/memory.json`
 - Weather tool using Open-Meteo current conditions
 - Date, time, and timezone awareness for user-local responses
@@ -111,6 +112,8 @@ OLLAMA_BASE_URL=http://127.0.0.1:11434
 OLLAMA_MODEL=qwen2.5:7b
 WEATHER_API_URL=https://api.open-meteo.com/v1/forecast
 USER_TIMEZONE=America/New_York
+CONVERSATION_DB_PATH=data/jarvis.db
+HISTORY_MAX_MESSAGES=20
 ```
 
 The app will use these defaults if the `.env` file is missing.
@@ -180,7 +183,8 @@ Example request body:
 
 ```json
 {
-  "message": "What is the weather today?"
+  "message": "What is the weather today?",
+  "conversation_id": null
 }
 ```
 
@@ -189,9 +193,26 @@ Example response:
 ```json
 {
   "user_message": "What is the weather today?",
-  "jarvis_response": "..."
+  "jarvis_response": "...",
+  "conversation_id": "..."
 }
 ```
+
+Omit `conversation_id` (or send `null`) to begin a new thread. Send the returned
+ID with later messages so J.A.R.V.I.S can use that thread's recent messages as
+context.
+
+Conversation endpoints:
+
+```http
+POST   /conversations
+GET    /conversations
+GET    /conversations/{conversation_id}
+DELETE /conversations/{conversation_id}
+```
+
+Conversation threads are stored locally in `backend/data/jarvis.db`. The frontend
+can create a new chat, reopen previous chats, and delete chats from the sidebar.
 
 ## Memory
 

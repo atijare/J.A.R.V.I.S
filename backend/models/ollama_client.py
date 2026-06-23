@@ -6,21 +6,33 @@ class OllamaClient:
         self.base_url = base_url.rstrip("/")
         self.model = model
 
-    def chat(self, message, system_prompt):
+    def chat(self, message, system_prompt, history=None):
+        messages = [
+            {
+                "role": "system",
+                "content": system_prompt,
+            },
+        ]
+        messages.extend(
+            {
+                "role": item["role"],
+                "content": item["content"],
+            }
+            for item in (history or [])
+            if item.get("role") in {"user", "assistant"} and item.get("content")
+        )
+        messages.append(
+            {
+                "role": "user",
+                "content": message,
+            }
+        )
+
         response = httpx.post(
             f"{self.base_url}/api/chat",
             json={
                 "model": self.model,
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": system_prompt,
-                    },
-                    {
-                        "role": "user",
-                        "content": message,
-                    },
-                ],
+                "messages": messages,
                 "stream": False,
             },
             timeout=120,

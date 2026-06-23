@@ -36,7 +36,7 @@ class JarvisAgent:
     def greet(self):
         return f"{self.name} backend MVP online."
 
-    def chat(self, message):
+    def chat(self, message, history=None):
         try:
             system_prompt = self._build_system_prompt()
             tool_result = self.tool_registry.resolve(message)
@@ -55,11 +55,13 @@ class JarvisAgent:
                 return self.llm.chat(
                     message=tool_prompt,
                     system_prompt=system_prompt,
+                    history=history,
                 )
 
             return self.llm.chat(
                 message=message,
                 system_prompt=system_prompt,
+                history=history,
             )
         except httpx.ConnectError:
             return (
