@@ -18,6 +18,8 @@ import {
   Volume2,
 } from "lucide-react";
 import "./styles.css";
+import AuthGate from "./AuthGate";
+import { authenticatedFetch } from "./supabase";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 const SpeechRecognition =
@@ -28,7 +30,7 @@ const SpeechRecognition =
 const INITIAL_MESSAGES = [
   {
     role: "assistant",
-    content: "Good evening, Sir. J.A.R.V.I.S is online.",
+    content: "J.A.R.V.I.S is online. How can I help?",
   },
 ];
 
@@ -72,7 +74,11 @@ const SYSTEM_STATUS = [
   ["Tools", "Registry"],
 ];
 
-function App() {
+function App({ user }) {
+  const requestController = React.useRef(null);
+  if (!requestController.current) requestController.current = new AbortController();
+  const apiFetch = (url, options) => authenticatedFetch(url, options, user.id, requestController.current.signal);
+  React.useEffect(() => () => requestController.current.abort(), []);
   const [messages, setMessages] = React.useState(INITIAL_MESSAGES);
   const [projects, setProjects] = React.useState([]);
   const [projectId, setProjectId] = React.useState(null);
@@ -183,7 +189,7 @@ function App() {
     setVoiceNotice(options.speakResponse ? "Processing voice command" : "");
 
     try {
-      const response = await fetch(`${API_BASE_URL}/chat`, {
+      const response = await apiFetch(`${API_BASE_URL}/chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -221,8 +227,10 @@ function App() {
 
       await refreshConversations();
     } catch (error) {
-      const fallbackResponse =
-        "Sir, I could not reach the backend. Please make sure FastAPI is running on port 8000.";
+      if (error.name === "AbortError") return;
+      const fallbackResponse = error.message === "Failed to fetch"
+        ? "I could not reach the backend. Please make sure FastAPI is running on port 8000."
+        : error.message;
 
       setMessages((currentMessages) => [
         ...currentMessages,
@@ -245,8 +253,8 @@ function App() {
   async function loadInitialConversation() {
     try {
       const [conversationResponse, projectResponse] = await Promise.all([
-        fetch(`${API_BASE_URL}/conversations`),
-        fetch(`${API_BASE_URL}/projects`),
+        apiFetch(`${API_BASE_URL}/conversations`),
+        apiFetch(`${API_BASE_URL}/projects`),
       ]);
 
       if (!conversationResponse.ok || !projectResponse.ok) {
@@ -263,7 +271,7 @@ function App() {
         await loadConversation(availableConversations[0].id);
       }
     } catch (error) {
-      setVoiceNotice("Conversation history is unavailable");
+      if (error.name !== "AbortError") setVoiceNotice(error.message || "Conversation history is unavailable");
     } finally {
       setIsLoadingHistory(false);
     }
@@ -272,8 +280,8 @@ function App() {
   async function refreshConversations() {
     try {
       const [conversationResponse, projectResponse] = await Promise.all([
-        fetch(`${API_BASE_URL}/conversations`),
-        fetch(`${API_BASE_URL}/projects`),
+        apiFetch(`${API_BASE_URL}/conversations`),
+        apiFetch(`${API_BASE_URL}/projects`),
       ]);
 
       if (!conversationResponse.ok || !projectResponse.ok) {
@@ -297,7 +305,7 @@ function App() {
     setIsLoadingHistory(true);
 
     try {
-      const response = await fetch(`${API_BASE_URL}/conversations/${id}`);
+      const response = await apiFetch(`${API_BASE_URL}/conversations/${id}`);
 
       if (!response.ok) {
         throw new Error(`Backend returned ${response.status}`);
@@ -363,7 +371,7 @@ function App() {
     }
 
     try {
-      const response = await fetch(`${API_BASE_URL}/projects`, {
+      const response = await apiFetch(`${API_BASE_URL}/projects`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -400,7 +408,7 @@ function App() {
     }
 
     try {
-      const response = await fetch(`${API_BASE_URL}/projects/${id}`, {
+      const response = await apiFetch(`${API_BASE_URL}/projects/${id}`, {
         method: "DELETE",
       });
 
@@ -431,7 +439,7 @@ function App() {
     }
 
     try {
-      const response = await fetch(`${API_BASE_URL}/conversations/${id}`, {
+      const response = await apiFetch(`${API_BASE_URL}/conversations/${id}`, {
         method: "DELETE",
       });
 
@@ -630,7 +638,7 @@ function App() {
             </div>
             <div className="system-row">
               <Database size={16} />
-              <span>Local Memory</span>
+              <span>Account Memory</span>
             </div>
             <div className="system-row">
               <RadioTower size={16} />
@@ -856,4 +864,4 @@ function App() {
   );
 }
 
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(<AuthGate><App /></AuthGate>);

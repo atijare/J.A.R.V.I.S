@@ -30,7 +30,9 @@ class ToolResult:
 class ToolRegistry:
     def __init__(self, memory=None, date_time_tool=None, weather_tool=None):
         self.memory = memory or MemoryManager()
-        self.date_time_tool = date_time_tool or DateTimeTool()
+        self.date_time_tool = date_time_tool or DateTimeTool(
+            timezone=self.memory.recall("timezone", USER_TIMEZONE)
+        )
         self.weather_tool = weather_tool or WeatherTool()
 
     def get_background_context(self):

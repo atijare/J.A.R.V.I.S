@@ -1084,3 +1084,49 @@ input {
     justify-content: flex-start;
   }
 }
+
+.auth-shell {
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  align-items: safe center;
+  padding: 24px;
+  overflow-y: auto;
+  background: radial-gradient(ellipse at top, #123344, #05070b 70%);
+}
+.auth-card {
+  width: min(100%, 440px);
+  padding: 32px;
+  border: 1px solid rgba(103, 232, 249, .3);
+  border-radius: 16px;
+  background: #0b1520;
+  box-shadow: 0 20px 80px #0006;
+}
+.auth-card h1 { font-size: 28px; }
+.auth-card p { color: #b1c4d6; line-height: 1.6; }
+.auth-card form { display: grid; gap: 12px; margin-top: 24px; }
+.auth-card input {
+  width: 100%; padding: 12px; border: 1px solid #465b70; border-radius: 8px;
+  background: #07111c; color: #eef6ff;
+}
+.auth-card input:focus-visible, .auth-card button:focus-visible, .account-bar button:focus-visible {
+  outline: 2px solid #67e8f9; outline-offset: 3px;
+}
+.auth-submit, .auth-switch, .account-bar button {
+  padding: 12px; border: 1px solid #2dd4bf; border-radius: 8px; cursor: pointer;
+  background: #2dd4bf; color: #042b27;
+}
+.auth-switch { margin-top: 20px; background: transparent; color: #67e8f9; width: 100%; }
+.auth-card button:disabled { opacity: .6; cursor: wait; }
+.auth-card .auth-error { color: #fda4af; }
+.account-bar {
+  position: relative; z-index: 5; display: flex; justify-content: flex-end;
+  align-items: center; gap: 12px; min-height: 48px; padding: 6px 18px;
+  background: #09131e; border-bottom: 1px solid #294351; font-size: 13px;
+}
+.account-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-bar button { flex-shrink: 0; padding: 6px 12px; background: transparent; color: #67e8f9; }
+.account-bar + .app-shell { height: calc(100dvh - 48px); }
+@media (max-width: 980px) {
+  .account-bar + .app-shell { height: auto; min-height: calc(100dvh - 48px); }
+}

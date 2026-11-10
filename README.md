@@ -1,6 +1,14 @@
 # J.A.R.V.I.S
 
-J.A.R.V.I.S is a local AI assistant project with a FastAPI backend and a React/Vite frontend. It talks to a local Ollama model, keeps simple local memory, and can answer weather questions using live Open-Meteo data.
+J.A.R.V.I.S is an AI assistant with a FastAPI backend and a React/Vite frontend. It talks to a local Ollama model, stores account data in Supabase, and can answer weather questions using live Open-Meteo data.
+
+## Supabase setup and sign-in
+
+Follow [the Supabase setup guide](docs/supabase-setup.md) before starting the app.
+It covers the database migration, environment variables, email confirmation,
+sign-in, and verification. Supabase is required for live chat and project APIs.
+Existing local SQLite history and JSON memory are preserved but are not
+automatically imported into accounts.
 
 ## Features
 
@@ -9,7 +17,7 @@ J.A.R.V.I.S is a local AI assistant project with a FastAPI backend and a React/V
 - React frontend with a J.A.R.V.I.S-style assistant console
 - Persistent conversation history with separate, reopenable chat threads
 - Projects that group chats and share relevant context between their threads
-- Local memory stored in `backend/memory/memory.json`
+- Per-user memory stored in Supabase `memory_facts`
 - Weather tool using Open-Meteo current conditions
 - Date, time, and timezone awareness for user-local responses
 - Configurable model, Ollama URL, weather API URL, and user timezone through `.env`
@@ -65,8 +73,9 @@ J.A.R.V.I.S is a local AI assistant project with a FastAPI backend and a React/V
 Before running the project, install:
 
 - Python 3.11 or newer
-- Node.js 20 or newer
+- Node.js 22 or newer
 - Ollama
+- A Supabase project with the schema applied and email/password Auth enabled
 
 ## Setup
 
@@ -116,9 +125,13 @@ USER_TIMEZONE=America/New_York
 CONVERSATION_DB_PATH=data/jarvis.db
 HISTORY_MAX_MESSAGES=20
 PROJECT_CONTEXT_MAX_MESSAGES=30
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 ```
 
-The app will use these defaults if the `.env` file is missing.
+Set the Supabase URL and publishable key to your project's actual values. These
+are required; the other settings have defaults. Copy `frontend/.env.example` to
+`frontend/.env` and set the same URL and key there with the `VITE_` prefix.
 
 You can copy the example file:
 
@@ -156,8 +169,11 @@ npm run dev
 Open the frontend in your browser:
 
 ```text
-http://127.0.0.1:5173
+http://localhost:5173
 ```
+
+For authentication, open **http://localhost:5173**, matching the Supabase Site URL.
+Create an account, confirm your email, and sign in to use the workspace.
 
 ## API
 
@@ -167,13 +183,13 @@ Health/root endpoint:
 GET /
 ```
 
-System health endpoint:
+System health endpoint (requires a signed-in user's bearer token):
 
 ```http
 GET /health
 ```
 
-The health endpoint reports backend status, Ollama reachability, configured model availability, memory availability, registered tools, timezone, and weather configuration. It is intended for debugging and diagnostics, not for display in the frontend yet.
+The health endpoint reports backend status, Ollama reachability, configured model availability, Supabase memory availability, registered tools, timezone, and weather configuration. All data endpoints below also require `Authorization: Bearer <access_token>`.
 
 Chat endpoint:
 
@@ -226,15 +242,15 @@ Chats created inside the same project share recent context. This allows a new
 project chat to use relevant details established in another project chat while
 keeping General chats and other projects isolated.
 
-Conversation threads are stored locally in `backend/data/jarvis.db`. The frontend
+Conversation threads are stored in Supabase, scoped to the signed-in user. The frontend
 can create a new chat, reopen previous chats, and delete chats from the sidebar.
 
 ## Memory
 
-J.A.R.V.I.S stores local memory in:
+J.A.R.V.I.S stores each account's memory in the Supabase table:
 
 ```text
-backend/memory/memory.json
+public.memory_facts
 ```
 
 J.A.R.V.I.S can also save new facts when the user clearly asks it to remember something. Examples:
@@ -256,7 +272,8 @@ Forget my timezone.
 Forget everything about me.
 ```
 
-The seeded memory currently includes:
+New accounts start with empty memory. The legacy local JSON file may include
+the following example facts, which are not automatically loaded into accounts:
 
 ```json
 {

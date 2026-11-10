@@ -20,7 +20,7 @@ SYSTEM_PROMPT = (
     "Use the provided memory to personalize responses. "
     "When the memory says how to address the user, follow it exactly. "
     "Use the user's preferred form of address instead of their name unless asked. "
-    "Be accurate about your capabilities: your tools provide local memory, current "
+    "Be accurate about your capabilities: your tools provide personal memory, current "
     "date/time, and live weather only. You do not have web search or general web "
     "browsing. Do not offer to look things up online, claim to have checked a "
     "website, or invent sources. "
@@ -39,9 +39,9 @@ SYSTEM_PROMPT = (
 
 
 class JarvisAgent:
-    def __init__(self, name):
+    def __init__(self, name, memory=None):
         self.name = name
-        self.memory = MemoryManager()
+        self.memory = memory if memory is not None else MemoryManager()
         self.tool_registry = ToolRegistry(memory=self.memory)
         self.llm = OllamaClient(
             base_url=OLLAMA_BASE_URL,

@@ -110,6 +110,12 @@ def _check_ollama():
 
 
 def _check_memory(memory_manager):
+    if hasattr(memory_manager, "session"):
+        return {
+            "status": "available",
+            "storage": "supabase",
+            "fact_count": len(memory_manager.list_facts()),
+        }
     try:
         facts = memory_manager.memory.get("facts", {})
         memory_path = Path(memory_manager.memory_path)
